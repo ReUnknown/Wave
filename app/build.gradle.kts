@@ -13,14 +13,15 @@ android {
         applicationId = "app.wave.music"
         minSdk = 31
         targetSdk = 37
-        versionCode = 216
-        versionName = "2.0.0-beta.17"
+        versionCode = 217
+        versionName = "2.0.0-rc.1"
         // Every phone, tablet and Googlebook Wave targets is 64-bit: no 32-bit native code.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
 
-    // Wave is in English; drop other languages' strings that libraries bring along.
-    androidResources { localeFilters += "en" }
+    // Wave's languages (Settings › Language): libraries' own text (notification buttons and so on)
+    // comes in these too; other languages they bring along are dropped.
+    androidResources { localeFilters += listOf("en", "es", "pt", "fr", "de") }
 
     packaging {
         resources.excludes += listOf(
