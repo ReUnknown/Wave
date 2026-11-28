@@ -28,6 +28,8 @@ data class Settings(
     val checkUpdates: Boolean = true,
     /** Also offer betas (Wave 2.0) as updates. */
     val betaUpdates: Boolean = false,
+    /** The "Wave 2.0 is here" pop-up was shown (once, when 2.0 comes out). */
+    val wave2Shown: Boolean = false,
     /** The version whose "What's new" was last shown (after updating, the new one's notes show once). */
     val lastSeenVersion: String = "",
     /** Computers: the player opens beside the app (half the window) instead of filling it. */
@@ -55,6 +57,7 @@ object WaveSettings {
     private val lowPower = booleanPreferencesKey("low_power_playback")
     private val updates = booleanPreferencesKey("check_updates")
     private val betaKey = booleanPreferencesKey("beta_updates")
+    private val wave2ShownKey = booleanPreferencesKey("wave2_shown")
     private val lastSeenKey = androidx.datastore.preferences.core.stringPreferencesKey("last_seen_version")
     private val split = booleanPreferencesKey("split_player")
     private val volume = androidx.datastore.preferences.core.floatPreferencesKey("app_volume")
@@ -80,6 +83,7 @@ object WaveSettings {
             lowPowerPlayback = p[lowPower] ?: true,
             checkUpdates = p[updates] ?: true,
             betaUpdates = p[betaKey] ?: false,
+            wave2Shown = p[wave2ShownKey] ?: false,
             // Already using Wave from before this was tracked: count it as an update.
             lastSeenVersion = p[lastSeenKey] ?: if (p[matchColors] != null) "earlier" else "",
             splitPlayer = p[split] ?: false,
@@ -105,6 +109,7 @@ object WaveSettings {
             it[lowPower] = next.lowPowerPlayback
             it[updates] = next.checkUpdates
             it[betaKey] = next.betaUpdates
+            it[wave2ShownKey] = next.wave2Shown
             it[lastSeenKey] = next.lastSeenVersion
             it[split] = next.splitPlayer
             it[volume] = next.appVolume

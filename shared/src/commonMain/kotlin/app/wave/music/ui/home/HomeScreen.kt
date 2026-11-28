@@ -973,7 +973,7 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
         val current = app.wave.music.platform.WavePlatform.current.appVersion
         val last = WaveSettings.state.value.lastSeenVersion
         if (last == current) return@LaunchedEffect
-        if (last.isNotEmpty()) whatsNew = Updater.notesFor(current)
+        if (last.isNotEmpty()) whatsNew = Updater.notesFor(current)?.let(Updater::appNotes)
         WaveSettings.update { it.copy(lastSeenVersion = current) }
     }
     whatsNew?.let { notes ->
@@ -994,6 +994,21 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
             },
             confirmButton = { androidx.compose.material3.TextButton(onClick = { whatsNew = null }) { Text("Got it") } },
         )
+    }
+
+    // Wave 2.0 is out (a finished release, not the beta): a one-time hello with a way to get it.
+    var wave2 by remember { mutableStateOf<Updater.Release?>(null) }
+    LaunchedEffect(Unit) {
+        WaveSettings.load()
+        if (WaveSettings.state.value.wave2Shown || app.wave.music.platform.WavePlatform.current.isComputer) return@LaunchedEffect
+        kotlinx.coroutines.delay(4000)
+        wave2 = Updater.findWave2()
+    }
+    wave2?.takeIf { whatsNew == null }?.let { release ->
+        app.wave.music.ui.settings.Wave2Dialog(release) {
+            wave2 = null
+            scope.launch { WaveSettings.update { it.copy(wave2Shown = true) } }
+        }
     }
 
     if (askSignOut) {

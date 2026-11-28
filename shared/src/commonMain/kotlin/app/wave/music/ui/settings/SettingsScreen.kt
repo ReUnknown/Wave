@@ -77,8 +77,8 @@ fun SettingsContent() {
         scope.launch { WaveSettings.update(block) }
     }
     Column {
-    // Phones: try Wave Prisma, the 2.0 beta.
-    if (!platform.isComputer) PrismaBetaBanner()
+    // Phones: Wave 2.0 once it's out (or, until then, the beta).
+    if (!platform.isComputer) Wave2Banner()
     // Computers: say plainly that this app has stopped getting updates, and where to go.
     if (app.wave.music.ui.components.DesktopSunset.applies) {
         Column(
@@ -374,6 +374,89 @@ fun SettingsDialog(onDismiss: () -> Unit) {
     }
 }
 
+
+/** What's new in Wave 2.0, in a few lines (for the launch card and pop-up). */
+private val wave2Highlights = listOf(
+    "A new look: frosted glass, a new home, player and lyrics",
+    "Music videos, live radio and downloads",
+    "Light mode, accessibility, and five languages",
+    "Your account, likes and settings come along",
+)
+
+/** The button that gets a release: download, then install, with progress in between. */
+@Composable
+private fun GetButton(release: Updater.Release, idle: String, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    val scope = rememberCoroutineScope()
+    val update by Updater.state.collectAsState()
+    val state = update
+    val (label, action) = when {
+        state is Updater.State.Downloading && state.release.version == release.version -> "Downloading ${(state.progress * 100).toInt()}%" to null
+        state is Updater.State.Ready && state.release.version == release.version -> "Install Wave ${release.version}" to { Updater.install(state.file) }
+        else -> idle to { scope.launch { Updater.download(release) }; Unit }
+    }
+    Box(
+        modifier
+            .height(48.dp)
+            .background(if (action != null) c.primary else c.primary.copy(alpha = 0.5f), androidx.compose.foundation.shape.CircleShape)
+            .then(if (action != null) Modifier.clickable { action() } else Modifier)
+            .padding(horizontal = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = c.onPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+}
+
+/**
+ * The card at the top of Settings: once Wave 2.0 is out, its launch card; until then, the beta's.
+ */
+@Composable
+private fun Wave2Banner() {
+    var stable by remember { mutableStateOf<Updater.Release?>(null) }
+    var checked by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { stable = Updater.findWave2(); checked = true }
+    val release = stable
+    if (release == null) {
+        if (checked) PrismaBetaBanner()
+        return
+    }
+    val c = MaterialTheme.colorScheme
+    Column(
+        Modifier
+            .padding(top = 12.dp)
+            .fillMaxWidth()
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer)), RoundedCornerShape(28.dp))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            app.wave.music.ui.components.WaveMark(c.onPrimaryContainer, size = 34.dp)
+            Column {
+                Text("IT'S HERE", fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, color = c.onPrimaryContainer.copy(alpha = 0.7f))
+                Text("Wave 2.0", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = c.onPrimaryContainer)
+            }
+        }
+        wave2Highlights.forEach { Text("•  $it", fontSize = 14.sp, lineHeight = 19.sp, color = c.onPrimaryContainer.copy(alpha = 0.85f)) }
+        GetButton(release, "Get Wave 2.0")
+    }
+}
+
+/** Once, when Wave 2.0 comes out: what it is, and a button that installs it over this Wave. */
+@Composable
+fun Wave2Dialog(release: Updater.Release, onDismiss: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { app.wave.music.ui.components.WaveMark(c.primary, size = 40.dp) },
+        title = { Text("Wave 2.0 is here", fontWeight = FontWeight.ExtraBold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                wave2Highlights.forEach { Text("•  $it", fontSize = 15.sp, lineHeight = 20.sp) }
+                Text("It installs over this Wave. You can keep using 1.x if you'd rather.", Modifier.padding(top = 6.dp), fontSize = 13.sp, color = c.onSurfaceVariant)
+            }
+        },
+        confirmButton = { GetButton(release, "Get Wave 2.0") },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Not now") } },
+    )
+}
 
 /**
  * Wave Prisma, the 2.0 beta: what it is, and one button that downloads it and installs it over

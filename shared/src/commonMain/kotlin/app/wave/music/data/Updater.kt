@@ -61,6 +61,7 @@ object Updater {
     private val version get() = WavePlatform.current.appVersion
 
     suspend fun check(force: Boolean = false) {
+        withContext(Dispatchers.IO) { cleanUp() }
         val prefs = store.data.first()
         if (!force && System.currentTimeMillis() - (prefs[lastCheck] ?: 0L) < DAY_MS) {
             // Still tell the app about an update found earlier today.
@@ -126,7 +127,38 @@ object Updater {
         )
     }
 
-    /** Downloads the release's installer (with progress), then hands it to the system. */
+    /** Release notes as Wave shows them: without the GitHub-only "Installing by hand" part. */
+    fun appNotes(notes: String): String = notes.split(Regex("(?im)^#+\\s*installing by hand.*$")).first().trim()
+
+    /** Wave 2.0 once it's out for real (a finished 2.x release), or null while it's still in beta. */
+    suspend fun findWave2(): Release? = withContext(Dispatchers.IO) {
+        runCatching {
+            val request = Request.Builder()
+                .url("https://api.github.com/repos/$REPO/releases?per_page=10")
+                .header("Accept", "application/vnd.github+json")
+                .build()
+            http.newCall(request).execute().use { response ->
+                check(response.isSuccessful) { "HTTP ${response.code}" }
+                val list = JSONArray(requireNotNull(response.body).string())
+                (0 until list.length()).map { list.getJSONObject(it) }
+                    .filter { !it.optBoolean("draft") && !it.optBoolean("prerelease") }
+                    .mapNotNull(::toRelease)
+                    .filter { it.version.startsWith("2.") && !it.version.contains('-') }
+                    .maxWithOrNull { a, b -> compareVersions(a.version, b.version) }
+            }
+        }.getOrNull()
+    }
+
+    /** Updates already installed (this version or older) leave their downloaded files behind: gone. */
+    fun cleanUp() {
+        runCatching {
+            Stores.file("updates").listFiles()?.forEach { f ->
+                val v = f.name.removePrefix("Wave-").substringBeforeLast('.')
+                if (compareVersions(v, version) <= 0) f.delete()
+            }
+        }
+    }
+
     /** The newest beta (Wave Prisma) with an APK, for the banner in Settings; null if none or offline. */
     suspend fun findBeta(): Release? = withContext(Dispatchers.IO) {
         runCatching {
@@ -146,6 +178,7 @@ object Updater {
         }.getOrNull()
     }
 
+    /** Downloads the release's installer (with progress), then hands it to the system. */
     suspend fun download(release: Release) {
         _state.value = State.Downloading(release, 0f)
         val dir = Stores.file("updates").apply { mkdirs() }
