@@ -48,6 +48,7 @@ object Updater {
     private val version get() = WavePlatform.current.appVersion
 
     suspend fun check(force: Boolean = false) {
+        withContext(Dispatchers.IO) { cleanUp() }
         val prefs = store.data.first()
         if (!force && System.currentTimeMillis() - (prefs[lastCheck] ?: 0L) < DAY_MS) {
             // Still tell the app about an update found earlier today.
@@ -113,6 +114,16 @@ object Updater {
     }
 
     /** Downloads the release's installer (with progress), then hands it to the system. */
+    /** Updates already installed (this version or older) leave their downloaded files behind: gone. */
+    fun cleanUp() {
+        runCatching {
+            Stores.file("updates").listFiles()?.forEach { f ->
+                val v = f.name.removePrefix("Wave-").substringBeforeLast('.')
+                if (compareVersions(v, version) <= 0) f.delete()
+            }
+        }
+    }
+
     suspend fun download(release: Release) {
         _state.value = State.Downloading(release, 0f)
         val dir = Stores.file("updates").apply { mkdirs() }

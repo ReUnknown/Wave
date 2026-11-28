@@ -187,8 +187,14 @@ class WaveService : MediaSessionService() {
             .setUpstreamDataSourceFactory(DefaultDataSource.Factory(this, StreamDataSource.Factory(http)))
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         val resolving = ResolvingDataSource.Factory(cached, ::resolve)
+        // Downloads first: a downloaded song is read straight from the phone, no connection needed.
+        val downloaded = CacheDataSource.Factory()
+            .setCache(AndroidDownloads.store(this))
+            .setUpstreamDataSourceFactory(resolving)
+            .setCacheWriteDataSinkFactory(null)
+            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         val sources = DefaultMediaSourceFactory(
-            resolving,
+            downloaded,
             // Songs come as WebM or MP4; live radio streams as MP3, AAC or Ogg.
             ExtractorsFactory {
                 arrayOf(

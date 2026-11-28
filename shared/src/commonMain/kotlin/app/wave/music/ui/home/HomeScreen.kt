@@ -2,6 +2,7 @@ package app.wave.music.ui.home
 
 import app.wave.music.data.toVideoTarget
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -854,7 +855,7 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
                         .padding(top = 18.dp, start = 4.dp)
                         .alpha(greetingAlpha),
                 ) {
-                    Text(greeting().let { if (session.guest) it.removeSuffix(",") else it }, color = c.onBackground.copy(alpha = 0.88f), fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                    Text(app.wave.music.i18n.tr(greeting()).let { if (session.guest) it.removeSuffix(",") else it }, color = c.onBackground.copy(alpha = 0.88f), fontSize = 22.sp, fontWeight = FontWeight.Medium)
                     if (!session.guest) Text(session.name.substringBefore(' '), color = c.onBackground, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                 }
             }
@@ -1628,7 +1629,7 @@ private fun LegacyLibrary(
         item {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp)) {
                 Text("Your library", color = c.onBackground, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.6).sp)
-                Text(if (session.guest) "Likes stay on this phone" else session.name, color = c.onSurfaceVariant, fontSize = 15.sp)
+                Text(if (session.guest) "Likes stay on this phone" else session.name, color = c.onSurfaceVariant, fontSize = 15.sp, lineHeight = 20.sp)
             }
         }
         // Liked songs: 1.0's big song-colored card.
@@ -1655,7 +1656,7 @@ private fun LegacyLibrary(
         item {
             Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
-                    Triple(androidx.compose.material.icons.Icons.Rounded.LibraryMusic, "Playlists", Destination.Playlists),
+                    Triple(androidx.compose.material.icons.Icons.Rounded.DownloadForOffline, "Downloads", Destination.Downloads),
                     Triple(androidx.compose.material.icons.Icons.Rounded.Album, "Albums & artists", Destination.Saved),
                     Triple(androidx.compose.material.icons.Icons.Rounded.History, "History", Destination.History),
                 ).forEach { (icon, label, dest) ->

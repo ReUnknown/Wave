@@ -3,11 +3,12 @@ Modern or Legacy, layout, buttons, haptics
 Appearance
 Theme, background, blur, text size, colors
 Accessibility
-Contrast, text size, motion, TalkBack
+Contrast, text size, motion
 Language
 The language Wave speaks
 Playback & sound
 Quality, fades, more songs when a queue ends
+Lyrics
 Style, motion, size, timing
 Storage
 Saved songs and covers, history, erase
@@ -22,6 +23,7 @@ Home rows
 Make it yours
 Listening
 This phone
+Wave
 Back
 Settings
 Not signed in
@@ -46,6 +48,9 @@ Smaller cards, so you see more at once
 Pick and arrange what's on your home, with a preview
 Getting around
 Navigation
+1.0's search bar is always on top. Keep the tabs at the bottom too, or just the search bar
+Search bar only
+With tabs
 The bar at the bottom, or a search bar at the top that also opens your library
 Bottom bar
 Top search
@@ -108,10 +113,6 @@ Motion
 Reduce motion
 On, because your phone is set to remove animations
 No bounces, still waves and fewer moving things
-TalkBack
-Keep controls on screen
-On while TalkBack is running: video controls never tuck themselves away
-Video controls stay put instead of tucking away. Turns on by itself with TalkBack
 Wave is in English everywhere. Other languages are being filled in, so some text may still show in English.
 Phone's language
 English
@@ -175,6 +176,14 @@ Space
 Saved songs and covers
 Clear saved songs and covers
 They load again when you need them
+Downloads
+Remove all downloads
+Nothing downloaded
+{0} songs · {1}
+Remove all downloads?
+They'll need a connection to play again. You can download them again any time.
+Remove
+Cancel
 Mobile data
 Save mobile data
 On mobile data, Wave plays lighter audio and loads smaller covers
@@ -191,7 +200,6 @@ Signs you out and resets Wave as if it were just installed
 Erase everything?
 You'll be signed out, and your settings, searches, history and saved pages are cleared from this phone. Your YouTube Music account isn't touched.
 Erase
-Cancel
 %.1f GB
 {0} MB
 {0} of {1}
@@ -215,6 +223,7 @@ Every release, newest first, straight from GitHub
 What Wave is built on and inspired by
 Report a bug
 Opens a new issue on GitHub
+{0}/issues/new
 Go back to Wave 1.x
 How to switch back to the finished version
 Going back to Wave 1.x
@@ -223,24 +232,37 @@ Android can't step an app back a version, so it's a quick reinstall:\n\n
 2. Download the latest Wave 1.x APK from GitHub and open it.\n
 3. Sign in again.\n\n
 Wave 1.x only offers finished versions, so you'll stay on it until you choose otherwise.
+{0}/releases/latest
 Get Wave 1.x
 Stay on 2.0
 Wave is free software under the GNU GPL v3. It isn't affiliated with or endorsed by YouTube or Google.
+Metrolist InnerTube & InnerTubeX
 How Wave talks to YouTube Music (GPL v3)
+Compose Multiplatform & Jetpack Compose
 Wave's whole interface (Apache 2.0)
+Material 3
 Components, shapes and motion (Apache 2.0)
+Media3 / ExoPlayer
 Playback and the notification controls (Apache 2.0)
+Haze
 The frosted glass, by Chris Banes (Apache 2.0)
+Coil
 Loading covers (Apache 2.0)
+Ktor
 Networking (Apache 2.0)
+Reorderable
 Drag to reorder Up next, by Calvin Liang (Apache 2.0)
+LRCLIB
 Time-synced lyrics
+Better Lyrics
 Word-by-word lyrics
 Thank you to everyone who works on these. Wave isn't affiliated with any of them.
 Couldn't reach GitHub. Check your connection and try again.
 You have this
 New
 Beta
+•  {0}
+(?im)^#+\\s*installing by hand.*$
 NEW VERSION
 Wave {0} is here
 See what's new
@@ -303,8 +325,10 @@ Play
 More
 Your playlists, likes and history show up here once you're signed in.
 Liked songs
+LM
 Played lately
 New playlist
+VLLM
 Liked music
 Wave 2.0 is here
 A whole new look, frosted glass, a new player and lyrics, light mode and loads to customize. Your account, likes and settings are all still here.
@@ -314,6 +338,7 @@ Welcome to Wave 2.0
 A fresh look, all yours to shape. Your account, likes and settings came along. Prefer how it was? Settings › Customize › Legacy.
 Skip
 Wave 2.0
+{0}@{1}
 Picks for you
 Albums, playlists and new releases chosen for you. Tap a card to open it, or its play button to start it right away.
 Songs to play
@@ -346,6 +371,7 @@ Add to playlist
 Start a mix
 Go to artist
 Couldn't play that right now
+RD
 Mix
 Added to queue
 Playing next
@@ -370,8 +396,10 @@ Not now
 Good morning,
 Good afternoon,
 Good evening,
+  {0}
 Play all
 Shuffle all
+{0} {1}
  else 
 JUMP BACK IN
 Make your own mix
@@ -381,7 +409,6 @@ Likes stay on this phone
 Everything you've liked
 Recent searches
 Clear
-Remove
 Search for songs, artists, albums and playlists.
 q-{0}
 Fill in "{0}"
@@ -406,6 +433,7 @@ Watch
 Videos play in the Android app.
 1080p HD
 720p HD
+ · {0}p
 Normal
 Best for your connection
 Quality
@@ -419,13 +447,16 @@ Finding more videos…
 Share
 Open in YouTube
 Stop the video
+{0}
 Shrink to the mini player
 Full screen
 More options
 Previous video
 Watch again
 Next video
+{0}p
 Normal speed
+{0} · {1}
 Close Up next
 Coming up
 Remove {0} from Up next
@@ -435,6 +466,7 @@ Loading video
 Now watching
 Stop looping
 Leave full screen
+radio-{0}
 LIVE
 Stop
 Listen live
@@ -448,6 +480,13 @@ Near you
 Around the world
 Couldn't reach the radio directory. Check your connection and try again.
 {0} kbps
+Songs you download play with no connection.
+Downloading
+dl-{0}
+Waiting…
+Nothing downloaded yet
+Tap ⋮ on a song, album or playlist and choose Download.
+On this phone
 Your YouTube Music.\nNothing in the way.
 No ads. Just your mixes, your playlists and the songs you keep coming back to.
 Continue without an account
@@ -481,17 +520,24 @@ TOP RESULT
 View artist
 /(default|mqdefault|hqdefault|sddefault|maxresdefault)\\.jpg
 =w{0}-h{1}
+/mqdefault.jpg
+/maxresdefault.jpg
+{0}|{1}
 Couldn't
 Can't
+VL
+UNCHECKED_CAST
 Couldn't load this page
 Save, add or share
 Play {0} next
 ARTIST
 artist-{0}
 {0}: Top songs
+{0}: {1}
 ALBUM
 {0} songs
 Other versions
+{0}-{1}
 PLAYLIST
 YOUR LIBRARY
 {0} songs you've played recently
@@ -511,6 +557,8 @@ Subscribe to {0}
   Following
   Follow
 Sign in with Google to make playlists
+Remove download
+Download
 Looking for a music video…
 Watch the music video
  feat. 
@@ -519,6 +567,8 @@ Go to album
 Remove from this playlist
 Removed from playlist
 Couldn't remove it
+Download all
+Couldn't load the songs
 Open artist page
 Open album
 Open playlist
@@ -538,12 +588,15 @@ Delete playlist?
 Deleted
 Couldn't delete it
 Delete
+{0}×
 Speed {0}
 Wave volume {0}%
+{0}%
 Hide volume and speed
 Show volume and speed
 Pause
 Stop and close the player
+{0}#{1}
 Close queue
 Remove {0} from the queue
 Drag to reorder {0}
@@ -571,3 +624,9 @@ End of queue
   Lyrics
 Like
 picks:1,recent:1,playlists:1,feed:1,radio:1
+{0}:{1}
+Downloads work in the Android app
+Downloading {0}
+Downloading {0} songs
+A song couldn't be downloaded
+{0} songs couldn't be downloaded

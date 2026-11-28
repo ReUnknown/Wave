@@ -1,5 +1,8 @@
 package app.wave.music.ui.menu
 
+import androidx.compose.material.icons.rounded.Downloading
+import androidx.compose.material.icons.rounded.DownloadDone
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.SmartDisplay
 import app.wave.music.ui.components.glass
 import androidx.compose.foundation.verticalScroll
@@ -246,6 +249,20 @@ fun ItemMenuHost(
                         }
                         OptionGroup {
                             Option(Icons.Rounded.Sensors, "Start a mix") { choose { actions.playItem(song, false) } }
+                            // Download for listening with no connection (or take it off the phone).
+                            if (!app.wave.music.data.isRadioId(target.videoId)) {
+                                val downloaded by app.wave.music.data.Downloads.songs.collectAsState()
+                                val inProgress by app.wave.music.data.Downloads.progress.collectAsState()
+                                val have = downloaded.any { it.videoId == target.videoId }
+                                val going = inProgress[target.videoId]
+                                when {
+                                    have -> Option(Icons.Rounded.DownloadDone, "Remove download") { choose { app.wave.music.data.Downloads.remove(target.videoId) } }
+                                    going != null -> Option(Icons.Rounded.Downloading, if (going > 0f) "Downloading {0}%".replace("{0}", (going * 100).toInt().toString()) else "Waiting…", enabled = false, loading = true) {}
+                                    else -> Option(Icons.Rounded.Download, "Download") {
+                                        choose { app.wave.music.data.Downloads.add(listOf(app.wave.music.playback.NowPlaying(target.videoId, target.title, target.artist, target.artworkUrl, album = target.album))) }
+                                    }
+                                }
+                            }
                             // The music video, when this song has one: checked as the menu opens.
                             if (!app.wave.music.data.isRadioId(target.videoId)) {
                                 val video by androidx.compose.runtime.produceState(app.wave.music.data.VideoRepository.knownVideoFor(target.videoId), target.videoId) {
@@ -319,6 +336,19 @@ fun ItemMenuHost(
                             OptionGroup {
                                 if (item !is ArtistItem) {
                                     Option(Icons.Rounded.Share, "Share") { choose { share(item.title, item.shareLink) } }
+                                }
+                                // Albums and playlists (not endless radio mixes): download every song.
+                                val endless = (item as? PlaylistItem)?.id?.removePrefix("VL")?.let { it.startsWith("RDAMVM") || it.startsWith("RDEM") || it.startsWith("RDAT") || (it.startsWith("RD") && it.length <= 13) } == true
+                                if (item is AlbumItem || (item is PlaylistItem && !endless)) {
+                                    Option(Icons.Rounded.Download, "Download all") {
+                                        choose {
+                                            app.wave.music.data.Downloads.addFrom {
+                                                app.wave.music.playback.QueueBuilder.forItem(item).getOrNull()?.let { r ->
+                                                    r.items + runCatching { r.more?.invoke() }.getOrNull().orEmpty()
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                                 if (open != null) {
                                     val label = when (item) {

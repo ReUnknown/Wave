@@ -3,7 +3,7 @@ Modern or Legacy, layout, buttons, haptics ⟶ Modern oder Klassisch, Layout, Ta
 Appearance ⟶ Darstellung
 Theme, background, blur, text size, colors ⟶ Design, Hintergrund, Unschärfe, Textgröße, Farben
 Accessibility ⟶ Bedienungshilfen
-Contrast, text size, motion, TalkBack ⟶ Kontrast, Textgröße, Bewegung, TalkBack
+Contrast, text size, motion ⟶ Kontrast, Textgröße, Bewegung
 Language ⟶ Sprache
 The language Wave speaks ⟶ Die Sprache, in der Wave spricht
 Playback & sound ⟶ Wiedergabe & Ton
@@ -108,10 +108,6 @@ Motion ⟶ Bewegung
 Reduce motion ⟶ Bewegung reduzieren
 On, because your phone is set to remove animations ⟶ An, weil auf deinem Handy Animationen ausgeschaltet sind
 No bounces, still waves and fewer moving things ⟶ Kein Federn, ruhige Wellen und weniger Bewegung
-TalkBack ⟶ TalkBack
-Keep controls on screen ⟶ Steuerung eingeblendet lassen
-On while TalkBack is running: video controls never tuck themselves away ⟶ An, solange TalkBack läuft: Die Videosteuerung blendet sich nie von selbst aus
-Video controls stay put instead of tucking away. Turns on by itself with TalkBack ⟶ Die Videosteuerung bleibt sichtbar, statt sich auszublenden. Schaltet sich mit TalkBack von selbst ein
 Wave is in English everywhere. Other languages are being filled in, so some text may still show in English. ⟶ Wave ist überall auf Englisch. Andere Sprachen werden noch ergänzt, daher kann manches noch auf Englisch erscheinen.
 Phone's language ⟶ Sprache des Handys
 English ⟶ Englisch
@@ -544,3 +540,29 @@ Tap play to hear what's on right now. ⟶ Tippe auf Wiedergabe, um zu hören, wa
 End of queue ⟶ Ende der Warteschlange
 Lyrics ⟶ Lyrics
 Like ⟶ Mag ich
+Downloads ⟶ Downloads
+Downloads work in the Android app ⟶ Downloads funktionieren in der Android-App
+Downloading {0} ⟶ {0} wird heruntergeladen
+Downloading {0} songs ⟶ {0} Songs werden heruntergeladen
+A song couldn't be downloaded ⟶ Ein Song konnte nicht heruntergeladen werden
+{0} songs couldn't be downloaded ⟶ {0} Songs konnten nicht heruntergeladen werden
+Songs you download play with no connection. ⟶ Heruntergeladene Songs laufen ohne Verbindung.
+Waiting… ⟶ Wartet…
+Nothing downloaded yet ⟶ Noch nichts heruntergeladen
+Tap ⋮ on a song, album or playlist and choose Download. ⟶ Tippe bei einem Song, Album oder einer Playlist auf ⋮ und wähle Herunterladen.
+On this phone ⟶ Auf diesem Handy
+Downloading ⟶ Wird heruntergeladen
+Remove download ⟶ Download entfernen
+Download ⟶ Herunterladen
+Download all ⟶ Alle herunterladen
+Couldn't load the songs ⟶ Die Songs konnten nicht geladen werden
+Remove all downloads ⟶ Alle Downloads entfernen
+Nothing downloaded ⟶ Nichts heruntergeladen
+Remove all downloads? ⟶ Alle Downloads entfernen?
+They'll need a connection to play again. You can download them again any time. ⟶ Zum Abspielen brauchen sie dann wieder eine Verbindung. Du kannst sie jederzeit erneut herunterladen.
+1.0's search bar is always on top. Keep the tabs at the bottom too, or just the search bar ⟶ Die Suchleiste von 1.0 ist immer oben. Behalte unten auch die Tabs, oder nur die Suchleiste
+Search bar only ⟶ Nur Suche
+With tabs ⟶ Mit Tabs
+1 song ⟶ 1 Song
+Playing now ⟶ Läuft gerade
+Getting the songs… ⟶ Songs werden geladen…

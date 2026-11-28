@@ -20,7 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material3.ExperimentalMaterial3Api
 import app.wave.music.ui.i18n.Icon
@@ -86,7 +86,7 @@ fun AccountSheet(
             if (!session.guest) {
                 Eyebrow("Your library")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Tile(Icons.Rounded.LibraryMusic, "Playlists", Modifier.weight(1f)) { onOpen(Destination.Playlists) }
+                    Tile(Icons.Rounded.DownloadForOffline, "Downloads", Modifier.weight(1f)) { onOpen(Destination.Downloads) }
                     Tile(Icons.Rounded.Album, "Albums & artists", Modifier.weight(1f)) { onOpen(Destination.Saved) }
                     Tile(Icons.Rounded.History, "History", Modifier.weight(1f)) { onOpen(Destination.History) }
                 }

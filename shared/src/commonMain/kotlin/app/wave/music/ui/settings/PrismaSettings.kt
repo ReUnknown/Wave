@@ -1,8 +1,8 @@
 package app.wave.music.ui.settings
 
+import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.InvertColors
 import androidx.compose.material.icons.rounded.Translate
@@ -141,7 +141,7 @@ private const val GITHUB = "https://github.com/ReUnknown/Wave"
 enum class SettingsSection(val id: String, val title: String, val summary: String, val icon: ImageVector) {
     Customize("customize", "Customize", "Modern or Legacy, layout, buttons, haptics", Icons.Rounded.Dashboard),
     Looks("looks", "Appearance", "Theme, background, blur, text size, colors", Icons.Rounded.Palette),
-    Accessibility("accessibility", "Accessibility", "Contrast, text size, motion, TalkBack", Icons.Rounded.AccessibilityNew),
+    Accessibility("accessibility", "Accessibility", "Contrast, text size, motion", Icons.Rounded.AccessibilityNew),
     Language("language", "Language", "The language Wave speaks", Icons.Rounded.Translate),
     Playback("playback", "Playback & sound", "Quality, fades, more songs when a queue ends", Icons.Rounded.MusicNote),
     Lyrics("lyrics", "Lyrics", "Style, motion, size, timing", Icons.Rounded.Lyrics),
@@ -287,7 +287,7 @@ fun PrismaSettingsPage(section: SettingsSection, onBack: () -> Unit, open: (Sett
             SettingsSection.Customize -> {
                 item { GroupLabel("Look") }
                 item {
-                    Choice(Icons.Rounded.AutoAwesome, "Style", "Modern is Wave 2.0; Legacy is a modern take on Wave 1.0", listOf(false to "Modern", true to "Legacy"), settings.legacyUi) { v -> change { it.copy(legacyUi = v) } }
+                    Choice(Icons.Rounded.AutoAwesome, "Style", "Modern is Wave 2.0; Legacy is a modern take on Wave 1.0", listOf(false to "Modern", true to "Legacy"), settings.legacyUi) { v -> change { it.copy(legacyUi = v, topSearch = if (v) true else it.topSearch) } }
                 }
                 item {
                     Choice(Icons.Rounded.RoundedCorner, "Corners", "How round cards, menus and the bar are", listOf(0 to "Rounded", 1 to "Squircle", 2 to "Sharp"), settings.cornerStyle) { v -> change { it.copy(cornerStyle = v) } }
@@ -296,7 +296,9 @@ fun PrismaSettingsPage(section: SettingsSection, onBack: () -> Unit, open: (Sett
                 item { NavRow(Icons.Rounded.Home, "Home rows", "Pick and arrange what's on your home, with a preview") { open(SettingsSection.HomeRowsPage) } }
                 item { GroupLabel("Getting around") }
                 item {
-                    Choice(Icons.Rounded.Explore, "Navigation", "The bar at the bottom, or a search bar at the top that also opens your library", listOf(false to "Bottom bar", true to "Top search"), settings.topSearch) { v -> change { it.copy(topSearch = v) } }
+                    // Legacy always has 1.0's search bar on top; the tabs at the bottom are the choice.
+                    if (settings.legacyUi) Choice(Icons.Rounded.Explore, "Navigation", "1.0's search bar is always on top. Keep the tabs at the bottom too, or just the search bar", listOf(true to "Search bar only", false to "With tabs"), settings.topSearch) { v -> change { it.copy(topSearch = v) } }
+                    else Choice(Icons.Rounded.Explore, "Navigation", "The bar at the bottom, or a search bar at the top that also opens your library", listOf(false to "Bottom bar", true to "Top search"), settings.topSearch) { v -> change { it.copy(topSearch = v) } }
                 }
                 item {
                     Choice(Icons.Rounded.Home, "Open Wave on", "The tab you see first", listOf(0 to "Home", 1 to "Library", 2 to "Search"), settings.startTab) { v -> change { it.copy(startTab = v) } }
@@ -353,15 +355,6 @@ fun PrismaSettingsPage(section: SettingsSection, onBack: () -> Unit, open: (Sett
                         if (WavePlatform.current.systemReduceMotion) "On, because your phone is set to remove animations" else "No bounces, still waves and fewer moving things",
                         settings.reduceMotion || WavePlatform.current.systemReduceMotion,
                     ) { on -> change { it.copy(reduceMotion = on) } }
-                }
-                item { GroupLabel("TalkBack") }
-                item {
-                    val reader by WavePlatform.current.screenReader.collectAsState()
-                    Toggle(
-                        Icons.Rounded.RecordVoiceOver, "Keep controls on screen",
-                        if (reader) "On while TalkBack is running: video controls never tuck themselves away" else "Video controls stay put instead of tucking away. Turns on by itself with TalkBack",
-                        settings.keepControls || reader,
-                    ) { on -> change { it.copy(keepControls = on) } }
                 }
             }
             SettingsSection.Language -> {
@@ -466,6 +459,28 @@ private fun LazyListScope.storagePage(settings: Settings, change: ((Settings) ->
             ActionRow(Icons.Rounded.DeleteForever, "Clear saved songs and covers", "They load again when you need them") {
                 scope.launch { withContext(Dispatchers.IO) { WavePlatform.current.clearSongCache(); WavePlatform.current.clearCoverCache() }; refresh++ }
             }
+            GroupLabel("Downloads")
+            val downloaded by app.wave.music.data.Downloads.songs.collectAsState()
+            var downloadBytes by remember { mutableStateOf(0L) }
+            LaunchedEffect(downloaded.size, refresh) { downloadBytes = withContext(Dispatchers.IO) { app.wave.music.data.Downloads.bytes() } }
+            var askingDownloads by remember { mutableStateOf(false) }
+            ActionRow(
+                Icons.Rounded.DownloadForOffline, "Remove all downloads",
+                if (downloaded.isEmpty()) "Nothing downloaded" else "{0} songs · {1}".replace("{0}", downloaded.size.toString()).replace("{1}", mb(downloadBytes)),
+            ) { if (downloaded.isNotEmpty()) askingDownloads = true }
+            if (askingDownloads) androidx.compose.material3.AlertDialog(
+                onDismissRequest = { askingDownloads = false },
+                icon = { Icon(Icons.Rounded.DownloadForOffline, null) },
+                title = { Text("Remove all downloads?") },
+                text = { Text("They'll need a connection to play again. You can download them again any time.") },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = {
+                        askingDownloads = false
+                        scope.launch { withContext(Dispatchers.IO) { app.wave.music.data.Downloads.removeAll() }; refresh++ }
+                    }) { Text("Remove", color = c.error) }
+                },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { askingDownloads = false }) { Text("Cancel") } },
+            )
             GroupLabel("Mobile data")
             Toggle(Icons.Rounded.DataSaverOn, "Save mobile data", "On mobile data, Wave plays lighter audio and loads smaller covers", settings.saveData) { on -> change { it.copy(saveData = on) } }
             GroupLabel("History")
@@ -503,7 +518,7 @@ private fun LazyListScope.storagePage(settings: Settings, change: ((Settings) ->
                     androidx.compose.material3.TextButton(onClick = {
                         asking = false
                         scope.launch {
-                            withContext(Dispatchers.IO) { WavePlatform.current.clearSongCache(); WavePlatform.current.clearCoverCache() }
+                            withContext(Dispatchers.IO) { WavePlatform.current.clearSongCache(); WavePlatform.current.clearCoverCache(); app.wave.music.data.Downloads.removeAll() }
                             app.wave.music.data.eraseEverything()
                         }
                     }) { Text("Erase", color = c.error) }

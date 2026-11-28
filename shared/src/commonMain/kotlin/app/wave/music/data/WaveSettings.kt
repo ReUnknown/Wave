@@ -117,8 +117,6 @@ data class Settings(
     val reduceMotion: Boolean = false,
     /** Accessibility: the phone's own text size applies on top of Wave's. */
     val followSystemText: Boolean = true,
-    /** Accessibility: video controls stay on screen instead of tucking away (on with TalkBack). */
-    val keepControls: Boolean = false,
 )
 
 /** Home's rows: which ones show, in what order. */
@@ -177,7 +175,6 @@ object WaveSettings {
     private val autoContrastKey = booleanPreferencesKey("auto_contrast")
     private val reduceMotionKey = booleanPreferencesKey("reduce_motion")
     private val followSystemTextKey = booleanPreferencesKey("follow_system_text")
-    private val keepControlsKey = booleanPreferencesKey("keep_controls")
     private val popupShownKey = stringPreferencesKey("update_popup_shown_for")
     private val bannerClosedKey = stringPreferencesKey("update_banner_closed_for")
     private val setupCompletedKey = booleanPreferencesKey("setup_completed")
@@ -254,7 +251,6 @@ object WaveSettings {
             autoContrast = p[autoContrastKey] ?: true,
             reduceMotion = p[reduceMotionKey] ?: false,
             followSystemText = p[followSystemTextKey] ?: true,
-            keepControls = p[keepControlsKey] ?: false,
             updatePopupShownFor = p[popupShownKey] ?: "",
             updateBannerClosedFor = p[bannerClosedKey] ?: "",
             lyricsWords = p[lyWordsKey] ?: true,
@@ -319,7 +315,6 @@ object WaveSettings {
             it[autoContrastKey] = next.autoContrast
             it[reduceMotionKey] = next.reduceMotion
             it[followSystemTextKey] = next.followSystemText
-            it[keepControlsKey] = next.keepControls
             it[popupShownKey] = next.updatePopupShownFor
             it[bannerClosedKey] = next.updateBannerClosedFor
             it[setupCompletedKey] = next.setupDone

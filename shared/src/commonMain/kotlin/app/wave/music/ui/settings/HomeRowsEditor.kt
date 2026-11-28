@@ -117,6 +117,9 @@ internal fun HomeRowsEditor(onBack: () -> Unit) {
         rows = next
         scope.launch { WaveSettings.update { it.copy(homeRows = HomeRows.write(next)) } }
     }
+    // The preview shows the saved order, so it doesn't change size (and shift the list under your
+    // finger) while you drag; it catches up when you let go.
+    val saved = remember(settings.homeRows) { HomeRows.parse(settings.homeRows) }
     val listState = rememberLazyListState()
     val reorder = rememberReorderableLazyListState(listState) { from, to ->
         val a = rows.indexOfFirst { "row-" + it.first == from.key }
@@ -134,7 +137,7 @@ internal fun HomeRowsEditor(onBack: () -> Unit) {
             Row(Modifier.fillMaxSize()) {
                 // Wide screens: the preview stays put on the left while you edit on the right.
                 if (wide) Box(Modifier.width(320.dp).fillMaxSize().padding(top = top + 72.dp, start = 24.dp), contentAlignment = Alignment.TopCenter) {
-                    HomePreview(rows, hidden, ytRows)
+                    HomePreview(saved, hidden, ytRows)
                 }
                 LazyColumn(
                     Modifier.weight(1f).fillMaxSize(),
@@ -153,7 +156,7 @@ internal fun HomeRowsEditor(onBack: () -> Unit) {
                                 Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 16.dp),
                                 color = c.onBackground.copy(alpha = 0.65f), style = body(14.sp).copy(lineHeight = 19.sp),
                             )
-                            if (!wide) Box(Modifier.fillMaxWidth().padding(bottom = 18.dp), contentAlignment = Alignment.Center) { HomePreview(rows, hidden, ytRows) }
+                            if (!wide) Box(Modifier.fillMaxWidth().padding(bottom = 18.dp), contentAlignment = Alignment.Center) { HomePreview(saved, hidden, ytRows) }
                             Label("Rows")
                         }
                     }

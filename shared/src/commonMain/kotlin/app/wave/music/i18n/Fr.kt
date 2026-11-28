@@ -8,7 +8,7 @@ Modern or Legacy, layout, buttons, haptics	Moderne ou Classique, mise en page, b
 Appearance	Apparence
 Theme, background, blur, text size, colors	Thème, fond, flou, taille du texte, couleurs
 Accessibility	Accessibilité
-Contrast, text size, motion, TalkBack	Contraste, taille du texte, animations, TalkBack
+Contrast, text size, motion	Contraste, taille du texte, animations
 Language	Langue
 The language Wave speaks	La langue dans laquelle Wave s'affiche
 Playback & sound	Lecture et son
@@ -113,10 +113,6 @@ Motion	Animations
 Reduce motion	Réduire les animations
 On, because your phone is set to remove animations	Activé, car votre téléphone désactive les animations
 No bounces, still waves and fewer moving things	Pas de rebonds, des vagues immobiles et moins de mouvement
-TalkBack	TalkBack
-Keep controls on screen	Garder les commandes à l'écran
-On while TalkBack is running: video controls never tuck themselves away	Activé quand TalkBack fonctionne : les commandes vidéo ne se masquent jamais seules
-Video controls stay put instead of tucking away. Turns on by itself with TalkBack	Les commandes vidéo restent affichées au lieu de se masquer. S'active seul avec TalkBack
 Wave is in English everywhere. Other languages are being filled in, so some text may still show in English.	Wave est entièrement en anglais. Les autres langues sont en cours, donc certains textes peuvent encore s'afficher en anglais.
 Phone's language	Langue du téléphone
 English	Anglais
@@ -324,10 +320,10 @@ What's playing	En cours de lecture
 Tap the mini player and the player grows out of it. Swipe it down to close the song.	Touchez le mini-lecteur et le lecteur s'ouvre à partir de lui. Faites-le glisser vers le bas pour fermer le titre.
 In the player	Dans le lecteur
 Up next to reorder what's coming, Lyrics that line up with the song by themselves, and volume and speed under the little handle. Back or swipe down to tuck it away.	À suivre pour réorganiser la suite, des Paroles qui se calent toutes seules sur la musique, et le volume et la vitesse sous la petite poignée. Retour ou glissez vers le bas pour le ranger.
-""",
-        """Your picture opens Settings. Customize has Modern or Legacy, the bar or a search bar, corners and buttons. Appearance has light mode, the background and blur.	Votre photo ouvre les Paramètres. Personnaliser propose Moderne ou Classique, la barre ou une barre de recherche, les coins et les boutons. Apparence propose le mode clair, le fond et le flou.
+Your picture opens Settings. Customize has Modern or Legacy, the bar or a search bar, corners and buttons. Appearance has light mode, the background and blur.	Votre photo ouvre les Paramètres. Personnaliser propose Moderne ou Classique, la barre ou une barre de recherche, les coins et les boutons. Apparence propose le mode clair, le fond et le flou.
 That's the tour	C'est tout pour la visite
-Want it again later? Settings › About › Show me around.	Envie de la revoir ? Paramètres › À propos › Faire la visite.
+""",
+        """Want it again later? Settings › About › Show me around.	Envie de la revoir ? Paramètres › À propos › Faire la visite.
 Next	Suivant
 Done	Terminé
 UPDATE READY	MISE À JOUR PRÊTE
@@ -550,6 +546,32 @@ Tap play to hear what's on right now.	Touchez lecture pour écouter ce qui passe
 End of queue	Fin de la file
 Lyrics	Paroles
 Like	J'aime
+Downloads	Téléchargements
+Downloads work in the Android app	Les téléchargements fonctionnent dans l'app Android
+Downloading {0}	Téléchargement de {0}
+Downloading {0} songs	Téléchargement de {0} titres
+A song couldn't be downloaded	Un titre n'a pas pu être téléchargé
+{0} songs couldn't be downloaded	{0} titres n'ont pas pu être téléchargés
+Songs you download play with no connection.	Les titres téléchargés se lisent sans connexion.
+Waiting…	En attente…
+Nothing downloaded yet	Aucun téléchargement pour l'instant
+Tap ⋮ on a song, album or playlist and choose Download.	Touchez ⋮ sur un titre, un album ou une playlist et choisissez Télécharger.
+On this phone	Sur ce téléphone
+Downloading	Téléchargement
+Remove download	Supprimer le téléchargement
+Download	Télécharger
+Download all	Tout télécharger
+Couldn't load the songs	Impossible de charger les titres
+Remove all downloads	Supprimer tous les téléchargements
+Nothing downloaded	Rien de téléchargé
+Remove all downloads?	Supprimer tous les téléchargements ?
+They'll need a connection to play again. You can download them again any time.	Il faudra une connexion pour les relire. Vous pourrez les retélécharger à tout moment.
+1.0's search bar is always on top. Keep the tabs at the bottom too, or just the search bar	La barre de recherche de 1.0 est toujours en haut. Gardez aussi les onglets en bas, ou seulement la barre de recherche
+Search bar only	Recherche seule
+With tabs	Avec onglets
+1 song	1 titre
+Playing now	En cours de lecture
+Getting the songs…	Récupération des titres…
 """,
     ).joinToString("")
 }

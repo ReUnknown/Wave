@@ -52,7 +52,6 @@ fun WaveApp(
           val onMobileData by app.wave.music.platform.WavePlatform.current.metered.collectAsState()
           app.wave.music.ui.components.DataSaver.on = look.saveData && onMobileData
           val saving = phoneSaving && look.saverLook
-          val screenReader by app.wave.music.platform.WavePlatform.current.screenReader.collectAsState()
           val reduce = look.reduceMotion || app.wave.music.platform.WavePlatform.current.systemReduceMotion
           // Settings › Language (or the phone's).
           remember(look.language) { app.wave.music.i18n.L10n.apply(look.language) }
@@ -62,7 +61,6 @@ fun WaveApp(
               reduceMotion = reduce
               highContrast = look.highContrast
               autoContrast = look.autoContrast
-              keepControls = look.keepControls || screenReader
               calm = look.calmMotion || saving || reduce
               // High contrast: solid surfaces instead of see-through glass.
               blur = if (saving || look.highContrast) 0 else look.blurLevel

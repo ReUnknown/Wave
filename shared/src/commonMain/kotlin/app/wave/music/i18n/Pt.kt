@@ -8,7 +8,7 @@ Modern or Legacy, layout, buttons, haptics	Moderno ou Clássico, layout, botões
 Appearance	Aparência
 Theme, background, blur, text size, colors	Tema, fundo, desfoque, tamanho do texto, cores
 Accessibility	Acessibilidade
-Contrast, text size, motion, TalkBack	Contraste, tamanho do texto, movimento, TalkBack
+Contrast, text size, motion	Contraste, tamanho do texto, movimento
 Language	Idioma
 The language Wave speaks	O idioma em que o Wave fala
 Playback & sound	Reprodução e som
@@ -43,7 +43,7 @@ Modern	Moderno
 Legacy	Clássico
 Corners	Cantos
 How round cards, menus and the bar are	O quanto os cartões, menus e a barra são arredondados
-Rounded	Arredondados
+Rounded	Redondos
 Squircle	Suaves
 Sharp	Retos
 Denser home	Início mais compacto
@@ -113,10 +113,6 @@ Motion	Movimento
 Reduce motion	Reduzir movimento
 On, because your phone is set to remove animations	Ativado, porque o celular está sem animações
 No bounces, still waves and fewer moving things	Sem quiques, ondas paradas e menos coisas se mexendo
-TalkBack	TalkBack
-Keep controls on screen	Manter os controles na tela
-On while TalkBack is running: video controls never tuck themselves away	Ativado enquanto o TalkBack está ligado: os controles do vídeo nunca se escondem sozinhos
-Video controls stay put instead of tucking away. Turns on by itself with TalkBack	Os controles do vídeo ficam na tela em vez de se esconder. Liga sozinho com o TalkBack
 Wave is in English everywhere. Other languages are being filled in, so some text may still show in English.	O Wave está em inglês em tudo. Outros idiomas estão sendo completados, então alguns textos ainda podem aparecer em inglês.
 Phone's language	Idioma do celular
 English	Inglês
@@ -347,8 +343,7 @@ Playing next	Tocando a seguir
 Song {0} of {1} · {2}	Música {0} de {1} · {2}
 Open player	Abrir player
 Remix on	Remix ativado
-""",
-        """Remix	Remix
+Remix	Remix
 {0} days ago	há {0} dias
 Stopped at song {0} of {1} · {2}	Parou na música {0} de {1} · {2}
 Resume at song {0}	Continuar na música {0}
@@ -359,7 +354,8 @@ Try again	Tentar de novo
 Your recent spins	Suas últimas ouvidas
 Search songs, artists, albums	Buscar músicas, artistas, álbuns
 Downloading Wave {0} · {1}%	Baixando o Wave {0} · {1}%
-Wave {0} is ready · Install	O Wave {0} está pronto · Instalar
+""",
+        """Wave {0} is ready · Install	O Wave {0} está pronto · Instalar
 Wave {0} is available · Update	O Wave {0} está disponível · Atualizar
 Not now	Agora não
 Good morning,	Bom dia,
@@ -550,6 +546,32 @@ Tap play to hear what's on right now.	Toque em play para ouvir o que está tocan
 End of queue	Fim da fila
 Lyrics	Letra
 Like	Curtir
+Downloads	Downloads
+Downloads work in the Android app	Os downloads funcionam no app para Android
+Downloading {0}	Baixando {0}
+Downloading {0} songs	Baixando {0} músicas
+A song couldn't be downloaded	Não deu para baixar uma música
+{0} songs couldn't be downloaded	Não deu para baixar {0} músicas
+Songs you download play with no connection.	As músicas que você baixa tocam sem conexão.
+Waiting…	Aguardando…
+Nothing downloaded yet	Nenhum download ainda
+Tap ⋮ on a song, album or playlist and choose Download.	Toque em ⋮ numa música, álbum ou playlist e escolha Baixar.
+On this phone	Neste celular
+Downloading	Baixando
+Remove download	Remover download
+Download	Baixar
+Download all	Baixar tudo
+Couldn't load the songs	Não deu para carregar as músicas
+Remove all downloads	Remover todos os downloads
+Nothing downloaded	Nada baixado
+Remove all downloads?	Remover todos os downloads?
+They'll need a connection to play again. You can download them again any time.	Elas vão precisar de conexão para tocar de novo. Você pode baixar de novo quando quiser.
+1.0's search bar is always on top. Keep the tabs at the bottom too, or just the search bar	A barra de busca do 1.0 fica sempre em cima. Mantenha as abas embaixo também, ou só a barra de busca
+Search bar only	Só a busca
+With tabs	Com abas
+1 song	1 música
+Playing now	Tocando agora
+Getting the songs…	Carregando as músicas…
 """,
     ).joinToString("")
 }

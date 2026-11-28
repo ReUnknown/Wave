@@ -135,6 +135,8 @@ sealed interface Destination {
     data class Playlist(override val id: String) : Destination
     data object History : Destination { override val id = "history" }
     data object Playlists : Destination { override val id = "playlists" }
+    /** Songs saved on this phone. */
+    data object Downloads : Destination { override val id = "downloads" }
     data object Saved : Destination { override val id = "saved" }
     /** Live radio: popular stations, or ones matching [query]. */
     data class Radio(val query: String = "") : Destination { override val id = "radio" }
@@ -232,6 +234,7 @@ fun DetailScreen(
         is Destination.Playlist -> PlaylistScreen(destination.id, actions)
         Destination.History -> HistoryScreen(actions)
         Destination.Playlists -> PlaylistsScreen(actions)
+        Destination.Downloads -> app.wave.music.ui.library.DownloadsScreen(actions)
         Destination.Saved -> SavedScreen(actions)
         is Destination.Radio -> app.wave.music.ui.radio.RadioScreen(destination.query, actions)
         Destination.Videos -> app.wave.music.ui.video.VideosScreen(actions)

@@ -8,7 +8,7 @@ Modern or Legacy, layout, buttons, haptics	Moderno o Clásico, diseño, botones,
 Appearance	Apariencia
 Theme, background, blur, text size, colors	Tema, fondo, desenfoque, tamaño de texto, colores
 Accessibility	Accesibilidad
-Contrast, text size, motion, TalkBack	Contraste, tamaño de texto, movimiento, TalkBack
+Contrast, text size, motion	Contraste, tamaño de texto, movimiento
 Language	Idioma
 The language Wave speaks	El idioma en que habla Wave
 Playback & sound	Reproducción y sonido
@@ -43,7 +43,7 @@ Modern	Moderno
 Legacy	Clásico
 Corners	Esquinas
 How round cards, menus and the bar are	Qué tan redondeadas son las tarjetas, los menús y la barra
-Rounded	Redondeadas
+Rounded	Redondas
 Squircle	Suaves
 Sharp	Rectas
 Denser home	Inicio más compacto
@@ -113,10 +113,6 @@ Motion	Movimiento
 Reduce motion	Reducir movimiento
 On, because your phone is set to remove animations	Activado, porque tu teléfono tiene las animaciones desactivadas
 No bounces, still waves and fewer moving things	Sin rebotes, ondas quietas y menos cosas en movimiento
-TalkBack	TalkBack
-Keep controls on screen	Mantener los controles en pantalla
-On while TalkBack is running: video controls never tuck themselves away	Activado mientras TalkBack funciona: los controles del video nunca se ocultan solos
-Video controls stay put instead of tucking away. Turns on by itself with TalkBack	Los controles del video se quedan en pantalla en vez de ocultarse. Se activa solo con TalkBack
 Wave is in English everywhere. Other languages are being filled in, so some text may still show in English.	Wave está en inglés en todas partes. Otros idiomas se están completando, así que algunos textos pueden seguir en inglés.
 Phone's language	Idioma del teléfono
 English	Inglés
@@ -326,8 +322,7 @@ In the player	En el reproductor
 Up next to reorder what's coming, Lyrics that line up with the song by themselves, and volume and speed under the little handle. Back or swipe down to tuck it away.	A continuación para ordenar lo que viene, Letras que se alinean solas con la canción, y volumen y velocidad bajo la pequeña pestaña. Atrás o desliza hacia abajo para guardarlo.
 Your picture opens Settings. Customize has Modern or Legacy, the bar or a search bar, corners and buttons. Appearance has light mode, the background and blur.	Tu foto abre Ajustes. En Personalizar tienes Moderno o Clásico, la barra o una barra de búsqueda, esquinas y botones. En Apariencia, el modo claro, el fondo y el desenfoque.
 That's the tour	Eso es todo
-""",
-        """Want it again later? Settings › About › Show me around.	¿Quieres verlo otra vez? Ajustes › Acerca de › Hacer el recorrido.
+Want it again later? Settings › About › Show me around.	¿Quieres verlo otra vez? Ajustes › Acerca de › Hacer el recorrido.
 Next	Siguiente
 Done	Listo
 UPDATE READY	ACTUALIZACIÓN LISTA
@@ -341,7 +336,8 @@ Add to queue	Añadir a la cola
 Add to playlist	Añadir a una lista
 Start a mix	Iniciar un mix
 Go to artist	Ir al artista
-Couldn't play that right now	No se pudo reproducir ahora
+""",
+        """Couldn't play that right now	No se pudo reproducir ahora
 Mix	Mix
 Added to queue	Añadida a la cola
 Playing next	Sonará a continuación
@@ -550,6 +546,32 @@ Tap play to hear what's on right now.	Toca reproducir para escuchar lo que suena
 End of queue	Fin de la cola
 Lyrics	Letra
 Like	Me gusta
+Downloads	Descargas
+Downloads work in the Android app	Las descargas funcionan en la app de Android
+Downloading {0}	Descargando {0}
+Downloading {0} songs	Descargando {0} canciones
+A song couldn't be downloaded	No se pudo descargar una canción
+{0} songs couldn't be downloaded	No se pudieron descargar {0} canciones
+Songs you download play with no connection.	Las canciones que descargas suenan sin conexión.
+Waiting…	En espera…
+Nothing downloaded yet	Aún no hay descargas
+Tap ⋮ on a song, album or playlist and choose Download.	Toca ⋮ en una canción, álbum o lista y elige Descargar.
+On this phone	En este teléfono
+Downloading	Descargando
+Remove download	Quitar descarga
+Download	Descargar
+Download all	Descargar todo
+Couldn't load the songs	No se pudieron cargar las canciones
+Remove all downloads	Quitar todas las descargas
+Nothing downloaded	Nada descargado
+Remove all downloads?	¿Quitar todas las descargas?
+They'll need a connection to play again. You can download them again any time.	Necesitarán conexión para volver a sonar. Puedes descargarlas otra vez cuando quieras.
+1.0's search bar is always on top. Keep the tabs at the bottom too, or just the search bar	La barra de búsqueda de 1.0 siempre está arriba. Mantén también las pestañas abajo, o solo la barra de búsqueda
+Search bar only	Solo búsqueda
+With tabs	Con pestañas
+1 song	1 canción
+Playing now	Sonando ahora
+Getting the songs…	Cargando las canciones…
 """,
     ).joinToString("")
 }

@@ -1,5 +1,6 @@
 package app.wave.music.ui.home
 
+import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.boundsInRoot
@@ -794,6 +795,12 @@ fun PrismaLibrary(
         item { topBar() }
         item { Text("Library", color = c.onBackground, style = display(32.sp, FontWeight.Bold, (-0.6).sp), modifier = Modifier.padding(start = 16.dp, top = 6.dp, bottom = 14.dp)) }
         if (session.guest) {
+            // Downloads work without an account.
+            item {
+                Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                    LibraryTile(Icons.Rounded.DownloadForOffline, "Downloads", c.secondaryContainer, c.onSecondaryContainer, Modifier.fillMaxWidth()) { onOpen(Destination.Downloads) }
+                }
+            }
             item {
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Your playlists, likes and history show up here once you're signed in.", color = c.onBackground.copy(alpha = 0.75f), style = body(15.sp))
@@ -814,7 +821,8 @@ fun PrismaLibrary(
             // Two by two on phones, one row of four on tablets.
             val tiles: List<@Composable (Modifier) -> Unit> = listOf(
                 { m -> LibraryTile(Icons.Rounded.Favorite, "Liked songs", c.primary, c.onPrimary, m) { onOpen(Destination.Playlist("LM")) } },
-                { m -> LibraryTile(Icons.Rounded.LibraryMusic, "Playlists", c.secondaryContainer, c.onSecondaryContainer, m) { onOpen(Destination.Playlists) } },
+                // Downloads (your playlists are right below these, under "Your playlists").
+                { m -> LibraryTile(Icons.Rounded.DownloadForOffline, "Downloads", c.secondaryContainer, c.onSecondaryContainer, m) { onOpen(Destination.Downloads) } },
                 { m -> LibraryTile(Icons.Rounded.Album, "Albums & artists", c.tertiaryContainer, c.onTertiaryContainer, m) { onOpen(Destination.Saved) } },
                 { m -> LibraryTile(Icons.Rounded.History, "History", c.surfaceContainerHighest, c.onSurface, m) { onOpen(Destination.History) } },
             )
