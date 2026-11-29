@@ -377,9 +377,9 @@ fun SettingsDialog(onDismiss: () -> Unit) {
 
 /** What's new in Wave 2.0, in a few lines (for the launch card and pop-up). */
 private val wave2Highlights = listOf(
-    "A new look: frosted glass, a new home, player and lyrics",
-    "Music videos, live radio and downloads",
-    "Light mode, accessibility, and five languages",
+    "A whole new look: frosted glass, a new home, player and lyrics",
+    "Downloads, so your music plays with no connection",
+    "Light mode, high contrast, and five languages",
     "Your account, likes and settings come along",
 )
 
@@ -423,7 +423,9 @@ private fun Wave2Banner() {
         Modifier
             .padding(top = 12.dp)
             .fillMaxWidth()
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer)), RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(28.dp))
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(c.primaryContainer, c.tertiaryContainer)))
+            .clickable { Wave2Launch.release = release }
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -435,27 +437,11 @@ private fun Wave2Banner() {
             }
         }
         wave2Highlights.forEach { Text("•  $it", fontSize = 14.sp, lineHeight = 19.sp, color = c.onPrimaryContainer.copy(alpha = 0.85f)) }
-        GetButton(release, "Get Wave 2.0")
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            GetButton(release, "Get Wave 2.0")
+            Text("See what's new", color = c.onPrimaryContainer, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        }
     }
-}
-
-/** Once, when Wave 2.0 comes out: what it is, and a button that installs it over this Wave. */
-@Composable
-fun Wave2Dialog(release: Updater.Release, onDismiss: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { app.wave.music.ui.components.WaveMark(c.primary, size = 40.dp) },
-        title = { Text("Wave 2.0 is here", fontWeight = FontWeight.ExtraBold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                wave2Highlights.forEach { Text("•  $it", fontSize = 15.sp, lineHeight = 20.sp) }
-                Text("It installs over this Wave. You can keep using 1.x if you'd rather.", Modifier.padding(top = 6.dp), fontSize = 13.sp, color = c.onSurfaceVariant)
-            }
-        },
-        confirmButton = { GetButton(release, "Get Wave 2.0") },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Not now") } },
-    )
 }
 
 /**

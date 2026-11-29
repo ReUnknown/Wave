@@ -1004,11 +1004,15 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
         kotlinx.coroutines.delay(4000)
         wave2 = Updater.findWave2()
     }
-    wave2?.takeIf { whatsNew == null }?.let { release ->
-        app.wave.music.ui.settings.Wave2Dialog(release) {
-            wave2 = null
-            scope.launch { WaveSettings.update { it.copy(wave2Shown = true) } }
-        }
+    // Wave 2.0's launch covers everything: close the account sheet (its own window) under it.
+    val launching = app.wave.music.ui.settings.Wave2Launch.release != null
+    LaunchedEffect(launching) { if (launching) askSignOut = false }
+    LaunchedEffect(wave2, whatsNew) {
+        val release = wave2 ?: return@LaunchedEffect
+        if (whatsNew != null) return@LaunchedEffect
+        wave2 = null
+        app.wave.music.ui.settings.Wave2Launch.release = release
+        WaveSettings.update { it.copy(wave2Shown = true) }
     }
 
     if (askSignOut) {

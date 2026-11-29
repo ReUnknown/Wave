@@ -93,6 +93,10 @@ fun WaveApp(
                             contentAlignment = androidx.compose.ui.Alignment.TopCenter,
                         ) { app.wave.music.ui.components.DesktopSunsetBanner() }
                     }
+                    // Wave 2.0's launch, over everything.
+                    app.wave.music.ui.settings.Wave2Launch.release?.let { release ->
+                        app.wave.music.ui.settings.Wave2LaunchScreen(release) { app.wave.music.ui.settings.Wave2Launch.release = null }
+                    }
                 }
             }
           }
