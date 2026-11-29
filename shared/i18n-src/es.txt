@@ -208,16 +208,6 @@ Every release, newest first, straight from GitHub ⟶ Todas las versiones, las m
 What Wave is built on and inspired by ⟶ En qué se basa Wave y qué lo inspira
 Report a bug ⟶ Informar de un error
 Opens a new issue on GitHub ⟶ Abre un reporte nuevo en GitHub
-Go back to Wave 1.x ⟶ Volver a Wave 1.x
-How to switch back to the finished version ⟶ Cómo volver a la versión terminada
-Going back to Wave 1.x ⟶ Volver a Wave 1.x
-Android can't step an app back a version, so it's a quick reinstall:\n\n ⟶ Android no puede volver una app a una versión anterior, así que hay que reinstalar:\n\n
-1. Uninstall Wave (your likes and playlists live in your YouTube Music account, so they're safe; Wave's own settings and saved songs are cleared).\n ⟶ 1. Desinstala Wave (tus Me gusta y listas están en tu cuenta de YouTube Music, así que están a salvo; se borran los ajustes y canciones guardadas de Wave).\n
-2. Download the latest Wave 1.x APK from GitHub and open it.\n ⟶ 2. Descarga el APK más reciente de Wave 1.x desde GitHub y ábrelo.\n
-3. Sign in again.\n\n ⟶ 3. Vuelve a iniciar sesión.\n\n
-Wave 1.x only offers finished versions, so you'll stay on it until you choose otherwise. ⟶ Wave 1.x solo ofrece versiones terminadas, así que te quedarás ahí hasta que decidas lo contrario.
-Get Wave 1.x ⟶ Obtener Wave 1.x
-Stay on 2.0 ⟶ Quedarme en 2.0
 Wave is free software under the GNU GPL v3. It isn't affiliated with or endorsed by YouTube or Google. ⟶ Wave es software libre bajo la GNU GPL v3. No está afiliado ni respaldado por YouTube ni Google.
 How Wave talks to YouTube Music (GPL v3) ⟶ Cómo Wave se comunica con YouTube Music (GPL v3)
 Wave's whole interface (Apache 2.0) ⟶ Toda la interfaz de Wave (Apache 2.0)
@@ -307,7 +297,7 @@ Tap a song to play it with the rest of the mix. Hold it for more. ⟶ Toca una c
 Menus from the ⋮ ⟶ Menús desde el ⋮
 Press any ⋮ (or hold a song or album) and the menu grows right out of it: play next, add to queue, add to a playlist, start radio, go to the artist. ⟶ Toca cualquier ⋮ (o mantén pulsada una canción o un álbum) y el menú sale de ahí: reproducir a continuación, añadir a la cola, añadir a una lista, iniciar un mix, ir al artista.
 Your picks, mixes and what you played lately. Tap it again to jump back to the top. ⟶ Tus selecciones, mixes y lo que escuchaste últimamente. Tócalo de nuevo para volver arriba.
-Liked songs, your playlists, albums and artists you saved, and your history. ⟶ Canciones que te gustan, tus listas, los álbumes y artistas que guardaste y tu historial.
+Your downloads, liked songs, playlists, the albums and artists you saved, and your history. ⟶ Tus descargas, canciones que te gustan, listas, los álbumes y artistas que guardaste y tu historial.
 Songs, artists, albums and playlists, with filters. Your library shows up as you type. ⟶ Canciones, artistas, álbumes y listas, con filtros. Tu biblioteca aparece mientras escribes.
 Search, and your library ⟶ Búsqueda y tu biblioteca
 This searches everything, with filters. The button inside flips to your library and back. ⟶ Aquí buscas en todo, con filtros. El botón de adentro cambia a tu biblioteca y de vuelta.
@@ -566,3 +556,5 @@ With tabs ⟶ Con pestañas
 1 song ⟶ 1 canción
 Playing now ⟶ Sonando ahora
 Getting the songs… ⟶ Cargando las canciones…
+Beta updates ⟶ Actualizaciones beta
+Try new versions early. They can have rough edges ⟶ Prueba las versiones nuevas antes. Pueden tener detalles por pulir

@@ -213,16 +213,6 @@ Every release, newest first, straight from GitHub	Todas as versões, as mais nov
 What Wave is built on and inspired by	No que o Wave se baseia e se inspira
 Report a bug	Relatar um erro
 Opens a new issue on GitHub	Abre um novo relato no GitHub
-Go back to Wave 1.x	Voltar para o Wave 1.x
-How to switch back to the finished version	Como voltar para a versão finalizada
-Going back to Wave 1.x	Voltando para o Wave 1.x
-Android can't step an app back a version, so it's a quick reinstall:\n\n	O Android não volta um app para uma versão anterior, então é preciso reinstalar:\n\n
-1. Uninstall Wave (your likes and playlists live in your YouTube Music account, so they're safe; Wave's own settings and saved songs are cleared).\n	1. Desinstale o Wave (suas curtidas e playlists ficam na sua conta do YouTube Music, então estão seguras; as configurações e músicas salvas do Wave são apagadas).\n
-2. Download the latest Wave 1.x APK from GitHub and open it.\n	2. Baixe o APK mais recente do Wave 1.x no GitHub e abra.\n
-3. Sign in again.\n\n	3. Entre de novo.\n\n
-Wave 1.x only offers finished versions, so you'll stay on it until you choose otherwise.	O Wave 1.x só oferece versões finalizadas, então você fica nele até decidir o contrário.
-Get Wave 1.x	Baixar o Wave 1.x
-Stay on 2.0	Ficar no 2.0
 Wave is free software under the GNU GPL v3. It isn't affiliated with or endorsed by YouTube or Google.	O Wave é software livre sob a GNU GPL v3. Não é afiliado nem endossado pelo YouTube ou pelo Google.
 How Wave talks to YouTube Music (GPL v3)	Como o Wave conversa com o YouTube Music (GPL v3)
 Wave's whole interface (Apache 2.0)	Toda a interface do Wave (Apache 2.0)
@@ -312,7 +302,7 @@ Tap a song to play it with the rest of the mix. Hold it for more.	Toque numa mú
 Menus from the ⋮	Menus do ⋮
 Press any ⋮ (or hold a song or album) and the menu grows right out of it: play next, add to queue, add to a playlist, start radio, go to the artist.	Toque em qualquer ⋮ (ou segure uma música ou álbum) e o menu sai dali: tocar a seguir, adicionar à fila, adicionar a uma playlist, iniciar um mix, ir ao artista.
 Your picks, mixes and what you played lately. Tap it again to jump back to the top.	Suas escolhas, mixes e o que você ouviu recentemente. Toque de novo para voltar ao topo.
-Liked songs, your playlists, albums and artists you saved, and your history.	Músicas curtidas, suas playlists, álbuns e artistas salvos, e seu histórico.
+Your downloads, liked songs, playlists, the albums and artists you saved, and your history.	Seus downloads, músicas curtidas, playlists, álbuns e artistas salvos, e seu histórico.
 Songs, artists, albums and playlists, with filters. Your library shows up as you type.	Músicas, artistas, álbuns e playlists, com filtros. Sua biblioteca aparece enquanto você digita.
 Search, and your library	Busca e sua biblioteca
 This searches everything, with filters. The button inside flips to your library and back.	Aqui você busca tudo, com filtros. O botão de dentro alterna para sua biblioteca e de volta.
@@ -354,8 +344,7 @@ Try again	Tentar de novo
 Your recent spins	Suas últimas ouvidas
 Search songs, artists, albums	Buscar músicas, artistas, álbuns
 Downloading Wave {0} · {1}%	Baixando o Wave {0} · {1}%
-""",
-        """Wave {0} is ready · Install	O Wave {0} está pronto · Instalar
+Wave {0} is ready · Install	O Wave {0} está pronto · Instalar
 Wave {0} is available · Update	O Wave {0} está disponível · Atualizar
 Not now	Agora não
 Good morning,	Bom dia,
@@ -381,7 +370,8 @@ Clear search	Limpar busca
 Live radio	Rádio ao vivo
 Radio for "{0}"	Rádio de "{0}"
 Real stations, playing right now	Rádios de verdade, tocando agora
-Find radio stations for "{0}"	Encontrar rádios de "{0}"
+""",
+        """Find radio stations for "{0}"	Encontrar rádios de "{0}"
 Song	Música
 Artist	Artista
 Couldn't find the song for this video	Não encontramos a música deste vídeo
@@ -572,6 +562,8 @@ With tabs	Com abas
 1 song	1 música
 Playing now	Tocando agora
 Getting the songs…	Carregando as músicas…
+Beta updates	Atualizações beta
+Try new versions early. They can have rough edges	Teste as novas versões antes. Elas podem ter detalhes a acertar
 """,
     ).joinToString("")
 }

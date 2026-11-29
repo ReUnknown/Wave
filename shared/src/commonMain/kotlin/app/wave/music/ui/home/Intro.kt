@@ -309,7 +309,7 @@ fun AppTour(playing: Boolean, topSearch: Boolean, oneRow: Boolean, onDone: () ->
                 if (has("songrow") || scrollBy != null) add(TourStep("songrow", "Songs to play", "Tap a song to play it with the rest of the mix. Hold it for more."))
                 add(TourStep(if (has("menu") || scrollBy != null) "menu" else null, "Menus from the ⋮", "Press any ⋮ (or hold a song or album) and the menu grows right out of it: play next, add to queue, add to a playlist, start radio, go to the artist."))
                 if (has("tab-0")) add(TourStep("tab-0", "Home", "Your picks, mixes and what you played lately. Tap it again to jump back to the top."))
-                if (has("tab-1")) add(TourStep("tab-1", "Library", "Liked songs, your playlists, albums and artists you saved, and your history."))
+                if (has("tab-1")) add(TourStep("tab-1", "Library", "Your downloads, liked songs, playlists, the albums and artists you saved, and your history."))
                 if (has("tab-2")) add(TourStep("tab-2", "Search", "Songs, artists, albums and playlists, with filters. Your library shows up as you type."))
                 if (has("search")) add(TourStep("search", "Search, and your library", "This searches everything, with filters. The button inside flips to your library and back."))
                 if (has("song")) add(TourStep("song", "What's playing", "Tap the mini player and the player grows out of it. Swipe it down to close the song."))

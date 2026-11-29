@@ -224,17 +224,8 @@ What Wave is built on and inspired by
 Report a bug
 Opens a new issue on GitHub
 {0}/issues/new
-Go back to Wave 1.x
-How to switch back to the finished version
-Going back to Wave 1.x
-Android can't step an app back a version, so it's a quick reinstall:\n\n
-1. Uninstall Wave (your likes and playlists live in your YouTube Music account, so they're safe; Wave's own settings and saved songs are cleared).\n
-2. Download the latest Wave 1.x APK from GitHub and open it.\n
-3. Sign in again.\n\n
 Wave 1.x only offers finished versions, so you'll stay on it until you choose otherwise.
 {0}/releases/latest
-Get Wave 1.x
-Stay on 2.0
 Wave is free software under the GNU GPL v3. It isn't affiliated with or endorsed by YouTube or Google.
 Metrolist InnerTube & InnerTubeX
 How Wave talks to YouTube Music (GPL v3)
@@ -346,7 +337,7 @@ Tap a song to play it with the rest of the mix. Hold it for more.
 Menus from the ⋮
 Press any ⋮ (or hold a song or album) and the menu grows right out of it: play next, add to queue, add to a playlist, start radio, go to the artist.
 Your picks, mixes and what you played lately. Tap it again to jump back to the top.
-Liked songs, your playlists, albums and artists you saved, and your history.
+Your downloads, liked songs, playlists, the albums and artists you saved, and your history.
 Songs, artists, albums and playlists, with filters. Your library shows up as you type.
 Search, and your library
 This searches everything, with filters. The button inside flips to your library and back.

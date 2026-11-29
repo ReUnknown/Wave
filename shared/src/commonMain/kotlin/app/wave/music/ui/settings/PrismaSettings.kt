@@ -78,6 +78,7 @@ import androidx.compose.material.icons.rounded.PictureInPicture
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -614,6 +615,9 @@ private fun AboutPage(onBack: () -> Unit, open: (SettingsSection) -> Unit) {
                     LinearProgressIndicator(progress = { u.progress }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
                 }
                 Toggle(Icons.Rounded.Autorenew, "Update automatically", "Wave looks for a new version once a day", settings.checkUpdates) { on -> scope.launch { WaveSettings.update { it.copy(checkUpdates = on) } } }
+                Toggle(Icons.Rounded.Science, "Beta updates", "Try new versions early. They can have rough edges", settings.betaUpdates) { on ->
+                    scope.launch { WaveSettings.update { it.copy(betaUpdates = on) }; Updater.check(force = true) }
+                }
             }
         }
         item { Box(Modifier.height(12.dp)) }
@@ -625,29 +629,6 @@ private fun AboutPage(onBack: () -> Unit, open: (SettingsSection) -> Unit) {
                 NavRow(Icons.Rounded.NewReleases, "What's new", "Every release, newest first, straight from GitHub") { open(SettingsSection.WhatsNew) }
                 NavRow(Icons.Rounded.Favorite, "Attribution", "What Wave is built on and inspired by") { open(SettingsSection.Credits) }
                 NavRow(Icons.Rounded.BugReport, "Report a bug", "Opens a new issue on GitHub", external = true) { WavePlatform.current.openUrl("$GITHUB/issues/new") }
-                var goingBack by remember { mutableStateOf(false) }
-                NavRow(Icons.Rounded.History, "Go back to Wave 1.x", "How to switch back to the finished version") { goingBack = true }
-                if (goingBack) androidx.compose.material3.AlertDialog(
-                    onDismissRequest = { goingBack = false },
-                    icon = { Icon(Icons.Rounded.History, null) },
-                    title = { Text("Going back to Wave 1.x") },
-                    text = {
-                        Text(
-                            "Android can't step an app back a version, so it's a quick reinstall:\n\n" +
-                                "1. Uninstall Wave (your likes and playlists live in your YouTube Music account, so they're safe; Wave's own settings and saved songs are cleared).\n" +
-                                "2. Download the latest Wave 1.x APK from GitHub and open it.\n" +
-                                "3. Sign in again.\n\n" +
-                                "Wave 1.x only offers finished versions, so you'll stay on it until you choose otherwise.",
-                        )
-                    },
-                    confirmButton = {
-                        androidx.compose.material3.TextButton(onClick = {
-                            goingBack = false
-                            WavePlatform.current.openUrl("$GITHUB/releases/latest")
-                        }) { Text("Get Wave 1.x") }
-                    },
-                    dismissButton = { androidx.compose.material3.TextButton(onClick = { goingBack = false }) { Text("Stay on 2.0") } },
-                )
             }
         }
         item {

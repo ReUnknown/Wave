@@ -208,16 +208,6 @@ Every release, newest first, straight from GitHub ⟶ Alle Versionen, die neuest
 What Wave is built on and inspired by ⟶ Worauf Wave aufbaut und was es inspiriert
 Report a bug ⟶ Fehler melden
 Opens a new issue on GitHub ⟶ Öffnet eine neue Meldung auf GitHub
-Go back to Wave 1.x ⟶ Zurück zu Wave 1.x
-How to switch back to the finished version ⟶ So wechselst du zurück zur fertigen Version
-Going back to Wave 1.x ⟶ Zurück zu Wave 1.x
-Android can't step an app back a version, so it's a quick reinstall:\n\n ⟶ Android kann eine App nicht auf eine ältere Version zurücksetzen, deshalb ist eine Neuinstallation nötig:\n\n
-1. Uninstall Wave (your likes and playlists live in your YouTube Music account, so they're safe; Wave's own settings and saved songs are cleared).\n ⟶ 1. Deinstalliere Wave (deine Likes und Playlists liegen in deinem YouTube Music-Konto und sind sicher; Waves Einstellungen und gespeicherte Songs werden gelöscht).\n
-2. Download the latest Wave 1.x APK from GitHub and open it.\n ⟶ 2. Lade die neueste Wave 1.x-APK von GitHub herunter und öffne sie.\n
-3. Sign in again.\n\n ⟶ 3. Melde dich wieder an.\n\n
-Wave 1.x only offers finished versions, so you'll stay on it until you choose otherwise. ⟶ Wave 1.x bietet nur fertige Versionen an, du bleibst also dabei, bis du dich anders entscheidest.
-Get Wave 1.x ⟶ Wave 1.x holen
-Stay on 2.0 ⟶ Bei 2.0 bleiben
 Wave is free software under the GNU GPL v3. It isn't affiliated with or endorsed by YouTube or Google. ⟶ Wave ist freie Software unter der GNU GPL v3. Es steht in keiner Verbindung zu YouTube oder Google und wird von ihnen nicht unterstützt.
 How Wave talks to YouTube Music (GPL v3) ⟶ Wie Wave mit YouTube Music spricht (GPL v3)
 Wave's whole interface (Apache 2.0) ⟶ Die gesamte Oberfläche von Wave (Apache 2.0)
@@ -307,7 +297,7 @@ Tap a song to play it with the rest of the mix. Hold it for more. ⟶ Tippe auf 
 Menus from the ⋮ ⟶ Menüs über ⋮
 Press any ⋮ (or hold a song or album) and the menu grows right out of it: play next, add to queue, add to a playlist, start radio, go to the artist. ⟶ Tippe auf ein beliebiges ⋮ (oder halte einen Song oder ein Album gedrückt) und das Menü wächst direkt daraus: als Nächstes spielen, zur Warteschlange, zu einer Playlist, einen Mix starten, zum Künstler.
 Your picks, mixes and what you played lately. Tap it again to jump back to the top. ⟶ Deine Tipps, Mixe und was du zuletzt gehört hast. Tippe erneut, um nach oben zu springen.
-Liked songs, your playlists, albums and artists you saved, and your history. ⟶ Songs mit „Mag ich“, deine Playlists, gespeicherte Alben und Künstler und dein Verlauf.
+Your downloads, liked songs, playlists, the albums and artists you saved, and your history. ⟶ Deine Downloads, Songs mit „Mag ich“, Playlists, gespeicherte Alben und Künstler und dein Verlauf.
 Songs, artists, albums and playlists, with filters. Your library shows up as you type. ⟶ Songs, Künstler, Alben und Playlists, mit Filtern. Deine Mediathek erscheint beim Tippen.
 Search, and your library ⟶ Suche und deine Mediathek
 This searches everything, with filters. The button inside flips to your library and back. ⟶ Hier suchst du in allem, mit Filtern. Die Taste darin wechselt zu deiner Mediathek und zurück.
@@ -566,3 +556,5 @@ With tabs ⟶ Mit Tabs
 1 song ⟶ 1 Song
 Playing now ⟶ Läuft gerade
 Getting the songs… ⟶ Songs werden geladen…
+Beta updates ⟶ Beta-Updates
+Try new versions early. They can have rough edges ⟶ Neue Versionen früher testen. Sie können noch Ecken und Kanten haben

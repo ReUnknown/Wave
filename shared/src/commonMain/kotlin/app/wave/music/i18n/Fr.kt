@@ -213,16 +213,6 @@ Every release, newest first, straight from GitHub	Toutes les versions, les plus 
 What Wave is built on and inspired by	Ce sur quoi Wave repose et ce qui l'inspire
 Report a bug	Signaler un bug
 Opens a new issue on GitHub	Ouvre un nouveau signalement sur GitHub
-Go back to Wave 1.x	Revenir à Wave 1.x
-How to switch back to the finished version	Comment revenir à la version finale
-Going back to Wave 1.x	Revenir à Wave 1.x
-Android can't step an app back a version, so it's a quick reinstall:\n\n	Android ne peut pas ramener une app à une version antérieure, il faut donc la réinstaller :\n\n
-1. Uninstall Wave (your likes and playlists live in your YouTube Music account, so they're safe; Wave's own settings and saved songs are cleared).\n	1. Désinstallez Wave (vos titres aimés et playlists sont dans votre compte YouTube Music, ils ne risquent rien ; les paramètres et titres enregistrés de Wave sont effacés).\n
-2. Download the latest Wave 1.x APK from GitHub and open it.\n	2. Téléchargez le dernier APK de Wave 1.x sur GitHub et ouvrez-le.\n
-3. Sign in again.\n\n	3. Reconnectez-vous.\n\n
-Wave 1.x only offers finished versions, so you'll stay on it until you choose otherwise.	Wave 1.x ne propose que des versions finales, vous y resterez donc jusqu'à ce que vous en décidiez autrement.
-Get Wave 1.x	Obtenir Wave 1.x
-Stay on 2.0	Rester sur 2.0
 Wave is free software under the GNU GPL v3. It isn't affiliated with or endorsed by YouTube or Google.	Wave est un logiciel libre sous GNU GPL v3. Il n'est ni affilié à YouTube ou Google, ni approuvé par eux.
 How Wave talks to YouTube Music (GPL v3)	Comment Wave communique avec YouTube Music (GPL v3)
 Wave's whole interface (Apache 2.0)	Toute l'interface de Wave (Apache 2.0)
@@ -312,7 +302,7 @@ Tap a song to play it with the rest of the mix. Hold it for more.	Touchez un tit
 Menus from the ⋮	Menus du ⋮
 Press any ⋮ (or hold a song or album) and the menu grows right out of it: play next, add to queue, add to a playlist, start radio, go to the artist.	Touchez n'importe quel ⋮ (ou appuyez longuement sur un titre ou un album) et le menu en sort : lire ensuite, ajouter à la file, ajouter à une playlist, lancer un mix, aller à l'artiste.
 Your picks, mixes and what you played lately. Tap it again to jump back to the top.	Vos sélections, mix et écoutes récentes. Touchez à nouveau pour remonter en haut.
-Liked songs, your playlists, albums and artists you saved, and your history.	Titres aimés, vos playlists, albums et artistes enregistrés, et votre historique.
+Your downloads, liked songs, playlists, the albums and artists you saved, and your history.	Vos téléchargements, titres aimés, playlists, albums et artistes enregistrés, et votre historique.
 Songs, artists, albums and playlists, with filters. Your library shows up as you type.	Titres, artistes, albums et playlists, avec des filtres. Votre bibliothèque apparaît pendant la saisie.
 Search, and your library	La recherche et votre bibliothèque
 This searches everything, with filters. The button inside flips to your library and back.	Ici, on cherche partout, avec des filtres. Le bouton à l'intérieur bascule vers votre bibliothèque et inversement.
@@ -322,8 +312,7 @@ In the player	Dans le lecteur
 Up next to reorder what's coming, Lyrics that line up with the song by themselves, and volume and speed under the little handle. Back or swipe down to tuck it away.	À suivre pour réorganiser la suite, des Paroles qui se calent toutes seules sur la musique, et le volume et la vitesse sous la petite poignée. Retour ou glissez vers le bas pour le ranger.
 Your picture opens Settings. Customize has Modern or Legacy, the bar or a search bar, corners and buttons. Appearance has light mode, the background and blur.	Votre photo ouvre les Paramètres. Personnaliser propose Moderne ou Classique, la barre ou une barre de recherche, les coins et les boutons. Apparence propose le mode clair, le fond et le flou.
 That's the tour	C'est tout pour la visite
-""",
-        """Want it again later? Settings › About › Show me around.	Envie de la revoir ? Paramètres › À propos › Faire la visite.
+Want it again later? Settings › About › Show me around.	Envie de la revoir ? Paramètres › À propos › Faire la visite.
 Next	Suivant
 Done	Terminé
 UPDATE READY	MISE À JOUR PRÊTE
@@ -355,7 +344,8 @@ Try again	Réessayer
 Your recent spins	Vos dernières écoutes
 Search songs, artists, albums	Rechercher des titres, artistes, albums
 Downloading Wave {0} · {1}%	Téléchargement de Wave {0} · {1} %
-Wave {0} is ready · Install	Wave {0} est prêt · Installer
+""",
+        """Wave {0} is ready · Install	Wave {0} est prêt · Installer
 Wave {0} is available · Update	Wave {0} est disponible · Mettre à jour
 Not now	Pas maintenant
 Good morning,	Bonjour,
@@ -572,6 +562,8 @@ With tabs	Avec onglets
 1 song	1 titre
 Playing now	En cours de lecture
 Getting the songs…	Récupération des titres…
+Beta updates	Mises à jour bêta
+Try new versions early. They can have rough edges	Essayez les nouvelles versions en avant-première. Elles peuvent être imparfaites
 """,
     ).joinToString("")
 }

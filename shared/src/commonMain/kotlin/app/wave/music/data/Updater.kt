@@ -65,9 +65,12 @@ object Updater {
                 http.newCall(request).execute().use { response ->
                     check(response.isSuccessful) { "HTTP ${response.code}" }
                     val list = JSONArray(requireNotNull(response.body).string())
-                    // Newest release (betas included) with an installer for this platform attached.
+                    // Newest release with an installer for this platform attached. Betas only for people who
+                    // asked for them (or are on one now).
+                    val betas = WaveSettings.state.value.betaUpdates || version.contains('-')
                     (0 until list.length()).map { list.getJSONObject(it) }
                         .filterNot { it.optBoolean("draft") }
+                        .filter { betas || !it.optBoolean("prerelease") }
                         .mapNotNull(::toRelease)
                         .maxWithOrNull { a, b -> compareVersions(a.version, b.version) }
                 }
