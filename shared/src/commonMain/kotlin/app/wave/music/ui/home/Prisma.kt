@@ -1,4 +1,13 @@
 package app.wave.music.ui.home
+import app.wave.music.ui.components.liquidGlass
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.rounded.Settings
+import app.wave.music.ui.components.ArtSize
 
 import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.ui.semantics.heading
@@ -264,10 +273,17 @@ fun PrismaTabBar(
     val c = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(32.dp))
     // Frosted glass (Modern) or a solid bar (Legacy).
+    val glassFill = Modifier
+        .liquidGlass(shape, accent = c.primary, refraction = 22f)
+        .glass(haze, 30.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainer.copy(alpha = 0.6f))), c.surfaceContainer.copy(alpha = 0.97f), droplet = true, dropletAccent = c.primary)
+    // Droplets: the glass sits in its own layer behind the dock's contents, so the lens bends the
+    // backdrop at the edges but never the cover, buttons or words.
+    val lensBehind = app.wave.music.platform.PrismaLook.droplets
     val glass = Modifier
         .clip(shape)
-        .glass(haze, 30.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainer.copy(alpha = 0.6f))), c.surfaceContainer.copy(alpha = 0.97f))
-        .border(1.dp, c.onSurface.copy(alpha = 0.1f), shape)
+        .then(if (lensBehind) Modifier else glassFill)
+        .then(if (app.wave.music.platform.PrismaLook.droplets) Modifier else Modifier.border(1.dp, c.onSurface.copy(alpha = 0.1f), shape))
+    val back: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = { if (lensBehind) Box(Modifier.matchParentSize().then(glassFill)) }
     // Swiped away: the song folds out of the dock right away, without waiting for the player to catch up.
     var swipedAway by remember { mutableStateOf<String?>(null) }
     // Once the player has really stopped, the same song can show again if you play it.
@@ -299,12 +315,12 @@ fun PrismaTabBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (split) {
-                Box(Modifier.width(420.dp).then(glass)) { tabsRow(Modifier.fillMaxWidth()) }
+                Box(Modifier.width(420.dp).then(glass)) { back(); tabsRow(Modifier.fillMaxWidth()) }
                 androidx.compose.animation.AnimatedVisibility(now != null, Modifier.widthIn(max = 440.dp).weight(1f, fill = false), enter = androidx.compose.animation.fadeIn(tween(220)), exit = androidx.compose.animation.fadeOut(tween(160))) {
-                    Box(Modifier.fillMaxWidth().then(glass)) { song(Modifier) }
+                    Box(Modifier.fillMaxWidth().then(glass)) { back(); song(Modifier) }
                 }
             } else {
-                Row(Modifier.then(glass), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.then(glass)) { back(); Row(verticalAlignment = Alignment.CenterVertically) {
                     tabsRow(Modifier.width(420.dp))
                     androidx.compose.animation.AnimatedVisibility(now != null, enter = androidx.compose.animation.fadeIn(tween(220)) + androidx.compose.animation.expandHorizontally(), exit = androidx.compose.animation.fadeOut(tween(160)) + androidx.compose.animation.shrinkHorizontally()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -312,7 +328,7 @@ fun PrismaTabBar(
                             Box(Modifier.width(400.dp)) { song(Modifier) }
                         }
                     }
-                }
+                } }
             }
         }
         return
@@ -328,9 +344,9 @@ fun PrismaTabBar(
     ) {
         // The song grows into the dock when something starts playing, and folds away when it stops.
         androidx.compose.animation.AnimatedVisibility(visible = split && now != null, enter = enter, exit = exit) {
-            Box(Modifier.fillMaxWidth().then(glass)) { song(Modifier) }
+            Box(Modifier.fillMaxWidth().then(glass)) { back(); song(Modifier) }
         }
-        if (showTabs) Column(Modifier.fillMaxWidth().then(glass)) {
+        if (showTabs) Box(Modifier.fillMaxWidth().then(glass)) { back(); Column(Modifier.fillMaxWidth()) {
             androidx.compose.animation.AnimatedVisibility(visible = !split && now != null, enter = enter, exit = exit) {
                 Column {
                     song(Modifier)
@@ -338,7 +354,7 @@ fun PrismaTabBar(
                 }
             }
             tabsRow(Modifier.fillMaxWidth())
-        }
+        } }
     }
 }
 
@@ -383,7 +399,7 @@ private fun DockTabs(tab: Int, onTab: (Int) -> Unit, modifier: Modifier) {
 /** The mini player inside the dock: cover, song, and a play button in the song's color. */
 @Composable
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
-private fun DockSong(now: app.wave.music.playback.NowPlaying, playing: Boolean, onOpen: () -> Unit, loading: Boolean = false, modifier: Modifier = Modifier, onSwipedAway: () -> Unit = {}, video: Boolean = false) {
+private fun DockSong(now: app.wave.music.playback.NowPlaying, playing: Boolean, onOpen: () -> Unit, loading: Boolean = false, modifier: Modifier = Modifier, onSwipedAway: () -> Unit = {}, video: Boolean = false, skip: Boolean? = null) {
     val c = MaterialTheme.colorScheme
     val song = app.wave.music.ui.components.rememberArtColorScheme(now.artworkUrl)
     // Swipe it down to close the song: it follows your finger, and past a point it drops away
@@ -461,7 +477,7 @@ private fun DockSong(now: app.wave.music.playback.NowPlaying, playing: Boolean, 
             return@Row
         }
         // Customize: previous and next beside play, or just play.
-        val skip = app.wave.music.data.WaveSettings.state.collectAsState().value.dockSkip
+        val skip = skip ?: app.wave.music.data.WaveSettings.state.collectAsState().value.dockSkip
         if (skip) Box(
             Modifier.size(40.dp).clip(CircleShape).clickable { app.wave.music.playback.PlayerConnection.previous() },
             contentAlignment = Alignment.Center,
@@ -577,8 +593,8 @@ fun LazyListScope.prismaHome(
                     item(key = "picks-h") { t() }
                     item(key = "picks") {
                         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            items(picks, key = { "pick" + it.id }) { pick ->
-                                PickCard(pick, onClick = { if (it is SongItem) playItem(it, false) else openItem(it) }, onPlay = { playItem(pick, false) })
+                            itemsIndexed(picks, key = { _, it -> "pick" + it.id }) { i, pick ->
+                                PickCard(pick, first = i == 0, onClick = { if (it is SongItem) playItem(it, false) else openItem(it) }, onPlay = { playItem(pick, false) })
                             }
                         }
                     }
@@ -673,11 +689,11 @@ private fun PrismaSectionTitle(title: String, label: String? = null, first: Bool
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun PickCard(item: YTItem, onClick: (YTItem) -> Unit, onPlay: () -> Unit) {
+private fun PickCard(item: YTItem, first: Boolean = false, onClick: (YTItem) -> Unit, onPlay: () -> Unit) {
     val menu = LocalItemMenu.current
     val art = item.thumbnail?.atSize(1080)
     Box(
-        Modifier.tourTarget("pick")
+        Modifier.then(if (first) Modifier.tourTarget("pick") else Modifier)
             // Tablets: bigger picks, since there's room.
             .width((if (app.wave.music.platform.PrismaLook.dense) 176.dp else 224.dp) * (if (app.wave.music.platform.currentWindowDp().screenWidthDp >= 600) 1.25f else 1f))
             .height((if (app.wave.music.platform.PrismaLook.dense) 232.dp else 296.dp) * (if (app.wave.music.platform.currentWindowDp().screenWidthDp >= 600) 1.25f else 1f))
@@ -946,3 +962,271 @@ fun AppBackdrop(art: String?) {
 
 /** Square cards: smaller on a dense home. */
 private fun squareSize() = if (app.wave.music.platform.PrismaLook.dense) 104.dp else 128.dp
+
+// ---------------------------------------------------------------- Tablets: the sidebar
+
+/** How tablets get around: no sidebar (phones), a slim rail (narrower tablets), or the full sidebar. */
+enum class SideNav { None, Rail, Full }
+
+fun SideNav.width(): Dp = when (this) {
+    SideNav.None -> 0.dp
+    SideNav.Rail -> 92.dp
+    SideNav.Full -> 268.dp
+}
+
+/** Which one a window gets: tablets (and big foldables) only, never a phone turned sideways. */
+fun sideNavFor(widthDp: Int, heightDp: Int): SideNav = when {
+    heightDp < 480 -> SideNav.None
+    widthDp >= 1000 -> SideNav.Full
+    widthDp >= 720 -> SideNav.Rail
+    else -> SideNav.None
+}
+
+private val sideTabs = listOf(
+    Triple("Home", Icons.Rounded.Home, Icons.Outlined.Home),
+    Triple("Library", Icons.Rounded.LibraryMusic, Icons.Outlined.LibraryMusic),
+    Triple("Search", Icons.Rounded.Search, Icons.Rounded.Search),
+)
+
+/**
+ * Tablets: Home, Library and Search down the side, your downloads and playlists one tap away,
+ * the song that's playing (the player grows out of it) and your account at the bottom.
+ */
+@Composable
+fun PrismaSidebar(
+    mode: SideNav,
+    selected: Int,
+    onTab: (Int) -> Unit,
+    session: Session,
+    playlists: List<PlaylistItem>,
+    /** The page open over the tabs, so its row in the sidebar lights up instead of the tab. */
+    page: Destination? = null,
+    onOpen: (Destination) -> Unit,
+    onAvatar: () -> Unit,
+    now: app.wave.music.playback.NowPlaying?,
+    playing: Boolean,
+    loading: Boolean,
+    video: Boolean,
+    onOpenPlayer: () -> Unit,
+    visibility: androidx.compose.animation.AnimatedVisibilityScope?,
+    modifier: Modifier = Modifier,
+) {
+    val c = MaterialTheme.colorScheme
+    val pageOwnsHighlight = page != null && selected != 2 && (page == Destination.Downloads || page == Destination.Playlist("LM") ||
+        page == Destination.Settings || page is Destination.SettingsPage || playlists.any { Destination.of(it) == page })
+    val update by app.wave.music.data.Updater.state.collectAsState()
+    val hasUpdate = update is app.wave.music.data.Updater.State.Available || update is app.wave.music.data.Updater.State.Downloading || update is app.wave.music.data.Updater.State.Ready
+    val full = mode == SideNav.Full
+    Column(
+        modifier
+            .fillMaxHeight()
+            .width(mode.width())
+            // See-through, so the song's colors behind the app run through the sidebar too.
+            .background(c.surfaceContainerLow.copy(alpha = 0.42f))
+            .drawWithContent {
+                drawContent()
+                drawRect(c.onSurface.copy(alpha = 0.07f), androidx.compose.ui.geometry.Offset(size.width - 1.dp.toPx(), 0f), androidx.compose.ui.geometry.Size(1.dp.toPx(), size.height))
+            }
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = if (full) 14.dp else 10.dp, vertical = 12.dp),
+        horizontalAlignment = if (full) Alignment.Start else Alignment.CenterHorizontally,
+    ) {
+        // The Wave mark.
+        Row(Modifier.height(56.dp).padding(start = if (full) 8.dp else 0.dp), verticalAlignment = Alignment.CenterVertically) {
+            WaveMark(c.onSurface, size = if (full) 34.dp else 38.dp)
+            if (full) Text("Wave", Modifier.padding(start = 10.dp), color = c.onSurface, style = display(24.sp, FontWeight.Bold, (-0.4).sp))
+        }
+        Spacer(Modifier.height(10.dp))
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(if (full) 4.dp else 6.dp),
+            horizontalAlignment = if (full) Alignment.Start else Alignment.CenterHorizontally,
+        ) {
+            sideTabs.forEachIndexed { i, (label, on, off) ->
+                val isOn = i == selected && !pageOwnsHighlight
+                if (full) SideRow(if (isOn) on else off, label, isOn, Modifier.tourTarget("tab-$i")) { onTab(i) }
+                else RailItem(if (isOn) on else off, label, isOn, Modifier.tourTarget("tab-$i")) { onTab(i) }
+            }
+            if (full) {
+                Text(
+                    "YOUR LIBRARY",
+                    Modifier.padding(start = 14.dp, top = 22.dp, bottom = 6.dp),
+                    color = c.onSurface.copy(alpha = 0.5f),
+                    style = body(11.sp, FontWeight.Bold).copy(letterSpacing = 1.2.sp),
+                )
+                SideRow(Icons.Rounded.DownloadForOffline, "Downloads", selected != 2 && page == Destination.Downloads) { onOpen(Destination.Downloads) }
+                if (!session.guest) {
+                    SideRow(Icons.Rounded.Favorite, "Liked songs", selected != 2 && page == Destination.Playlist("LM")) { onOpen(Destination.Playlist("LM")) }
+                    playlists.withoutLiked().take(6).forEach { p ->
+                        val dest = Destination.of(p) ?: return@forEach
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(16.dp)))
+                                .background(if (selected != 2 && page == dest) c.primary.copy(alpha = 0.22f) else Color.Transparent)
+                                .clickable { onOpen(dest) }
+                                .padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            AsyncImage(
+                                p.thumbnail?.atSize(ArtSize.THUMB), null,
+                                Modifier.size(32.dp).clip(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(8.dp))).background(c.surfaceContainerHigh),
+                                contentScale = ContentScale.Crop,
+                            )
+                            Text(p.title, Modifier.padding(start = 12.dp), color = c.onSurface.copy(alpha = 0.85f), style = body(14.sp, FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            } else {
+                Box(Modifier.padding(vertical = 6.dp).width(36.dp).height(1.dp).background(c.onSurface.copy(alpha = 0.1f)))
+                RailItem(Icons.Rounded.DownloadForOffline, "Downloads", selected != 2 && page == Destination.Downloads) { onOpen(Destination.Downloads) }
+            }
+        }
+        // The song that's playing: the player grows out of it.
+        androidx.compose.animation.AnimatedVisibility(
+            now != null,
+            enter = androidx.compose.animation.fadeIn(tween(220)) + androidx.compose.animation.expandVertically(),
+            exit = androidx.compose.animation.fadeOut(tween(160)) + androidx.compose.animation.shrinkVertically(),
+        ) {
+            var last by remember { mutableStateOf(now) }
+            if (now != null) last = now
+            last?.let { s ->
+                val shape = RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(if (full) 24.dp else 20.dp))
+                Box(Modifier.padding(top = 10.dp)) {
+                    if (full) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .then(if (video) Modifier else Modifier.sharedContainer("player", visibility, shape))
+                                .clip(shape)
+                                .background(c.surfaceContainerHigh),
+                        ) { DockSong(s, playing, onOpenPlayer, loading, video = video, skip = false) }
+                    } else {
+                        RailSong(s, playing, loading, video, onOpenPlayer, if (video) Modifier else Modifier.sharedContainer("player", visibility, shape), shape)
+                    }
+                }
+            }
+        }
+        // Your account (and Settings).
+        val avatar: @Composable (Dp) -> Unit = { size ->
+            Box {
+                Box(
+                    Modifier.tourTarget("avatar").size(size).clip(CircleShape).background(c.onSurface.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (session.photoUrl != null) AsyncImage(session.photoUrl, "Your account", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    else Icon(Icons.Rounded.AccountCircle, "Your account", Modifier.size(size * 0.66f), tint = c.onSurface)
+                }
+                if (hasUpdate) Box(Modifier.align(Alignment.TopEnd).size(12.dp).clip(CircleShape).background(c.primary).border(2.dp, c.surfaceContainerLow, CircleShape))
+            }
+        }
+        if (full) {
+            Row(
+                Modifier
+                    .padding(top = 10.dp)
+                    .fillMaxWidth()
+                    .height(60.dp)
+                    .clip(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(20.dp)))
+                    .background(if (selected != 2 && (page == Destination.Settings || page is Destination.SettingsPage)) c.primary.copy(alpha = 0.22f) else Color.Transparent)
+                    .clickable(onClick = onAvatar)
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                avatar(40.dp)
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(if (session.guest) "Guest" else session.name, color = c.onSurface, style = body(15.sp, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (hasUpdate) "Update ready" else "Settings", color = if (hasUpdate) c.primary else c.onSurface.copy(alpha = 0.6f), style = body(13.sp), maxLines = 1)
+                }
+                Icon(Icons.Rounded.Settings, null, tint = c.onSurface.copy(alpha = 0.6f), modifier = Modifier.size(22.dp))
+            }
+        } else {
+            Box(Modifier.padding(top = 12.dp).clip(CircleShape).clickable(onClick = onAvatar)) { avatar(48.dp) }
+        }
+    }
+}
+
+/** A sidebar row: icon and name, filled when it's the open tab. */
+@Composable
+private fun SideRow(icon: ImageVector, label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val fill by animateColorAsState(if (selected) c.primary else Color.Transparent, tween(180), label = "sideFill")
+    val ink by animateColorAsState(if (selected) c.onPrimary else c.onSurface.copy(alpha = 0.82f), tween(180), label = "sideInk")
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .pressable(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(26.dp)), fill, pressedScale = 0.96f, onClick = onClick)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = ink, modifier = Modifier.size(24.dp))
+        Text(label, Modifier.padding(start = 14.dp), color = ink, style = body(16.sp, if (selected) FontWeight.Bold else FontWeight.Medium), maxLines = 1)
+    }
+}
+
+/** A rail item: the icon in a pill (filled when open), its name underneath. */
+@Composable
+private fun RailItem(icon: ImageVector, label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val fill by animateColorAsState(if (selected) c.primary else Color.Transparent, tween(180), label = "railFill")
+    val ink by animateColorAsState(if (selected) c.onPrimary else c.onSurface.copy(alpha = 0.8f), tween(180), label = "railInk")
+    Column(
+        modifier.width(72.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(width = 56.dp, height = 34.dp).clip(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(17.dp))).background(fill),
+            contentAlignment = Alignment.Center,
+        ) { Icon(icon, label, tint = ink, modifier = Modifier.size(24.dp)) }
+        Text(label, Modifier.padding(top = 4.dp), color = c.onSurface.copy(alpha = if (selected) 1f else 0.75f), style = body(12.sp, if (selected) FontWeight.Bold else FontWeight.Medium), maxLines = 1)
+    }
+}
+
+/** The rail's mini player: the cover (tap for the player) with play and pause under it. */
+@Composable
+private fun RailSong(now: app.wave.music.playback.NowPlaying, playing: Boolean, loading: Boolean, video: Boolean, onOpen: () -> Unit, shared: Modifier, shape: RoundedCornerShape) {
+    val c = MaterialTheme.colorScheme
+    val song = app.wave.music.ui.components.rememberArtColorScheme(now.artworkUrl)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AsyncImage(
+            now.artworkUrl?.atSize(226), now.title,
+            Modifier.size(64.dp).then(shared).clip(shape).background(c.surfaceContainerHigh).clickable(onClick = onOpen),
+            contentScale = ContentScale.Crop,
+        )
+        Box(
+            Modifier.size(width = 64.dp, height = 40.dp).pressable(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(14.dp)), song.primary, pressedScale = 0.9f) {
+                if (video) app.wave.music.playback.Video.engine?.togglePlay() else app.wave.music.playback.PlayerConnection.togglePlay()
+            },
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.animation.Crossfade(loading, label = "railLoading") { busy ->
+                if (busy) androidx.compose.material3.LoadingIndicator(Modifier.size(28.dp), color = song.onPrimary)
+                else app.wave.music.ui.components.PlayPauseIcon(playing, song.onPrimary)
+            }
+        }
+    }
+}
+
+
+/**
+ * Tablets: the song art behind the sidebar, passed down so pages opened beside it (Settings,
+ * Downloads, Radio, Videos) carry the same colors instead of a flat background. Null elsewhere.
+ */
+val LocalPageBackdrop = androidx.compose.runtime.compositionLocalOf<String?> { null }
+
+/**
+ * Draws [AppBackdrop] across the whole window, cropped to this page, so it lines up with the
+ * colors behind the sidebar. Does nothing off tablets.
+ */
+@Composable
+fun PageBackdrop() {
+    val art = LocalPageBackdrop.current ?: return
+    val window = app.wave.music.platform.currentWindowDp().screenWidthDp.dp
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+        Box(Modifier.fillMaxHeight().wrapContentWidth(Alignment.End, unbounded = true).requiredWidth(window).align(Alignment.TopEnd)) {
+            AppBackdrop(art)
+        }
+    }
+}

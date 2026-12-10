@@ -373,6 +373,6 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
             Text(title, color = c.onSurface, style = display(17.sp))
             Text(description, color = c.onSurface.copy(alpha = 0.65f), style = body(13.sp))
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        app.wave.music.ui.components.WaveSwitch(checked = checked, onCheckedChange = onChange)
     }
 }

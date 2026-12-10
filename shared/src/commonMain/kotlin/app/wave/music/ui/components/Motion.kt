@@ -37,6 +37,12 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -195,14 +201,60 @@ fun Modifier.pressable(
 ): Modifier = composed {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) pressedScale else 1f, WaveMotion.bouncy(), label = "press")
+    if (!app.wave.music.platform.PrismaLook.droplets) {
+        val scale by animateFloatAsState(if (pressed) pressedScale else 1f, WaveMotion.bouncy(), label = "press")
+        return@composed this
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .then(if (clipAndRipple) Modifier.clip(shape).background(color, shape) else Modifier)
+            .clickable(interactionSource = source, indication = if (clipAndRipple) ripple() else null, enabled = enabled, onClick = onClick)
+    }
+    // Droplets UI, after Liquid Glass UI: pressing swells the glass instead of shrinking it, the two
+    // axes on different springs so it wobbles as it grows (x: ω 17, ζ 0.42; y: ω 12, ζ 0.34), and
+    // it follows your finger through a rubber band, up to 10dp, springing home on release
+    // (ω 16, ζ 0.6). Stiffness is ω².
+    var held by remember { mutableStateOf(false) }
+    var width by remember { mutableFloatStateOf(1f) }
+    val pull = remember { androidx.compose.animation.core.Animatable(androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset.VectorConverter) }
+    val scope = rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val maxPull = with(density) { 10.dp.toPx() }
+    // Wide buttons swell less, so a long bar doesn't balloon: about 8dp across, at most 8%.
+    val grow = (with(density) { 8.dp.toPx() } / width).coerceIn(0.025f, 0.08f)
+    val sx by animateFloatAsState(if (held) 1f + grow else 1f, spring(dampingRatio = 0.42f, stiffness = 289f), label = "swellX")
+    val sy by animateFloatAsState(if (held) 1f + grow * 0.8f else 1f, spring(dampingRatio = 0.34f, stiffness = 144f), label = "swellY")
+    fun rubber(d: Float) = maxPull * kotlin.math.tanh(d / (maxPull * 3f))
     this
+        .onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f) }
+        .pointerInput(enabled) {
+            if (!enabled) return@pointerInput
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                held = true
+                val start = down.position
+                while (true) {
+                    val ev = awaitPointerEvent(PointerEventPass.Initial)
+                    val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!ch.pressed) break
+                    val d = ch.position - start
+                    scope.launch { pull.snapTo(androidx.compose.ui.geometry.Offset(rubber(d.x), rubber(d.y))) }
+                }
+                held = false
+                scope.launch { pull.animateTo(androidx.compose.ui.geometry.Offset.Zero, spring(dampingRatio = 0.6f, stiffness = 256f)) }
+            }
+        }
         .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
+            scaleX = sx
+            scaleY = sy
+            translationX = pull.value.x
+            translationY = pull.value.y
         }
         .then(if (clipAndRipple) Modifier.clip(shape).background(color, shape) else Modifier)
-        .clickable(interactionSource = source, indication = if (clipAndRipple) ripple() else null, enabled = enabled, onClick = onClick)
+        // The glass light (rim, sheen, bevel shading) drawn over the fill only, not the icon.
+        .then(if (clipAndRipple && color.alpha > 0.02f) Modifier.dropletRim(shape, gloss = color.alpha > 0.5f) else Modifier)
+        .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
 }
 
 /**

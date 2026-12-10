@@ -20,6 +20,8 @@ object PrismaLook {
     var legacy by androidx.compose.runtime.mutableStateOf(false)
     /** Frosted glass: 0 off, 1 light, 2 full. */
     var blur by androidx.compose.runtime.mutableIntStateOf(2)
+    /** Droplets UI: clearer, liquid glass with light catching its edges (needs blur on). */
+    var droplets by androidx.compose.runtime.mutableStateOf(false)
     /** Corners: 0 rounded, 1 squircle, 2 sharp. */
     var corners by androidx.compose.runtime.mutableIntStateOf(0)
     var dense by androidx.compose.runtime.mutableStateOf(false)

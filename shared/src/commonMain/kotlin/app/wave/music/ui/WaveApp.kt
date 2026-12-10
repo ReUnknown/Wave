@@ -65,6 +65,7 @@ fun WaveApp(
               // High contrast: solid surfaces instead of see-through glass.
               blur = if (saving || look.highContrast) 0 else look.blurLevel
               corners = look.cornerStyle
+              droplets = look.droplets && blur > 0
               dense = look.denseHome
           }
           val baseDensity = androidx.compose.ui.platform.LocalDensity.current

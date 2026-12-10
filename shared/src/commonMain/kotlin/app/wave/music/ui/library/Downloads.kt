@@ -89,6 +89,7 @@ fun DownloadsScreen(actions: PageActions) {
         if (songs.isNotEmpty()) actions.play(PlayRequest(songs, index, context, shuffle))
     }
     Box(Modifier.fillMaxSize().blocksTouchesBelow().background(c.background), contentAlignment = Alignment.TopCenter) {
+        app.wave.music.ui.home.PageBackdrop()
         LazyColumn(Modifier.widthIn(max = 840.dp).fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp + LocalMiniPlayerSpace.current)) {
             item(key = "head") {
                 Column(Modifier.topBarPadding().padding(horizontal = 16.dp)) {

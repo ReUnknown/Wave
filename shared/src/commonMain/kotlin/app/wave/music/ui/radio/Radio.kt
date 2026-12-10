@@ -201,6 +201,7 @@ fun RadioScreen(initialQuery: String, actions: PageActions) {
         found = RadioRepository.find(query)
     }
     Box(Modifier.fillMaxSize().blocksTouchesBelow().background(c.background), contentAlignment = Alignment.TopCenter) {
+        app.wave.music.ui.home.PageBackdrop()
         LazyColumn(Modifier.widthIn(max = 840.dp).fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp + LocalMiniPlayerSpace.current)) {
             item {
                 Column(Modifier.topBarPadding().padding(horizontal = 16.dp)) {

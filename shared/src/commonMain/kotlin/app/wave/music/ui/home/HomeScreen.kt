@@ -438,6 +438,8 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
     val prismaHomeUi = prisma && !settings.legacyUi
     // Top search: the search bar stays pinned at the top while home and library scroll under it.
     val pinnedSearch = prismaHomeUi && (settings.topSearch || shell)
+    // Tablets: a sidebar (or a slim rail) instead of the bottom dock.
+    val sideNav = if (prismaHomeUi && !settings.topSearch) sideNavFor(conf.screenWidthDp, conf.screenHeightDp) else SideNav.None
     // The player can sit beside the app: drag the player bar up to the left or right half (tablets,
     // and computers with room for both). Clicking it opens the player over everything.
     // Docking the player beside the app was for the old big-screen layout.
@@ -522,9 +524,10 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
         LocalSharedTransition provides this,
         LocalPeeking provides peeking,
         // The mini player floats over the bottom: pages keep their buttons clear of it.
-        app.wave.music.ui.components.LocalMiniPlayerSpace provides if (shell || showPlayer) 0.dp else if (!settings.legacyUi && settings.dockOneRow && conf.screenWidthDp >= 840 && !settings.topSearch) PrismaBarHeight + 20.dp else (if (player.current != null || pendingSong != null || app.wave.music.playback.Video.open != null) PrismaDockSongHeight + 28.dp else 20.dp) + (if (settings.topSearch) 0.dp else PrismaBarHeight),
+        app.wave.music.ui.components.LocalMiniPlayerSpace provides if (shell || showPlayer) 0.dp else if (sideNav != SideNav.None) 20.dp else if (!settings.legacyUi && settings.dockOneRow && conf.screenWidthDp >= 840 && !settings.topSearch) PrismaBarHeight + 20.dp else (if (player.current != null || pendingSong != null || app.wave.music.playback.Video.open != null) PrismaDockSongHeight + 28.dp else 20.dp) + (if (settings.topSearch) 0.dp else PrismaBarHeight),
         app.wave.music.ui.components.LocalShell provides shell,
         app.wave.music.ui.components.LocalPageLook provides pageLook,
+        LocalPageBackdrop provides player.current?.artworkUrl?.takeIf { sideNav != SideNav.None && prisma && !settings.legacyUi && settings.matchSongColors },
     ) {
     // Colors follow the song that's playing; otherwise the art at the top of home.
     MaterialTheme(colorScheme = appScheme) {
@@ -547,12 +550,16 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
         val sideScheme = app.wave.music.ui.components.animateScheme(page?.scheme ?: c)
         val sideBackground = sideScheme.background
         BoxWithConstraints(Modifier.fillMaxSize().background(sideBackground)) {
+        // Tablets: one song-colored background behind the sidebar and the app together, so the
+        // sidebar is part of the page instead of a plain panel beside it.
+        if (sideNav != SideNav.None && prisma && !settings.legacyUi && settings.matchSongColors) AppBackdrop(player.current?.artworkUrl)
         // With the player docked, the app reflows into the rest of the window. It reaches a little
         // under the player's rounded edge, so the corners show the app, not an empty gap.
         val tuck = with(LocalDensity.current) { 32.dp.toPx() }
         Column(
             Modifier
                 .fillMaxHeight()
+                .padding(start = sideNav.width())
                 .layout { measurable, cons ->
                     val f = homeWidth.value
                     val w = (cons.maxWidth * f + tuck * ((1f - f) / 0.3f).coerceIn(0f, 1f)).roundToInt().coerceIn(1, cons.maxWidth)
@@ -595,7 +602,7 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
             Box(Modifier.fillMaxSize().then(if (prisma) Modifier.hazeSource(barHaze) else Modifier)) {
             Box(Modifier.fillMaxSize().drawWithContent { if (!homeHidden) drawContent() }) {
             // Modern with song colors: the whole background is the playing cover, blurred to nothing but color.
-            if (prisma && !settings.legacyUi && settings.matchSongColors) AppBackdrop(player.current?.artworkUrl)
+            if (prisma && !settings.legacyUi && settings.matchSongColors && sideNav == SideNav.None) AppBackdrop(player.current?.artworkUrl)
             // Home and Library cross over with a little lift instead of swapping in place.
             AnimatedContent(
                 prisma && tab == 1,
@@ -631,7 +638,7 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
                     playItem = playItem,
                     onSignIn = onSignOut,
                     onNewPlaylist = { createPlaylist = true },
-                    topBar = { if (pinnedSearch) Spacer(Modifier.height(PrismaTopHeight + 14.dp)) else if (legacyHome) PrismaTopBar(session = session, onAvatar = { push(Destination.Settings) }, search = { showSearch = true }, inLibrary = tab == 1, onLibrary = { tab = if (tab == 1) 0 else 1 }) else PrismaTopBar(session = session, onAvatar = { push(Destination.Settings) }) },
+                    topBar = { if (pinnedSearch) Spacer(Modifier.height(PrismaTopHeight + 14.dp)) else if (legacyHome) PrismaTopBar(session = session, onAvatar = { push(Destination.Settings) }, search = { showSearch = true }, inLibrary = tab == 1, onLibrary = { tab = if (tab == 1) 0 else 1 }) else if (sideNav != SideNav.None) Spacer(Modifier.height(12.dp)) else PrismaTopBar(session = session, onAvatar = { push(Destination.Settings) }) },
                 )
             } else
             // Loading, failure and the feed fade into each other instead of snapping.
@@ -674,7 +681,7 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
                         onRadio = { push(Destination.Radio()) },
                         videos = homeVideos,
                         onVideos = { push(Destination.Videos) },
-                        topBar = { if (pinnedSearch) Spacer(Modifier.height(PrismaTopHeight + 14.dp)) else if (legacyHome) PrismaTopBar(session = session, onAvatar = { push(Destination.Settings) }, search = { showSearch = true }, inLibrary = tab == 1, onLibrary = { tab = if (tab == 1) 0 else 1 }) else PrismaTopBar(session = session, onAvatar = { push(Destination.Settings) }) },
+                        topBar = { if (pinnedSearch) Spacer(Modifier.height(PrismaTopHeight + 14.dp)) else if (legacyHome) PrismaTopBar(session = session, onAvatar = { push(Destination.Settings) }, search = { showSearch = true }, inLibrary = tab == 1, onLibrary = { tab = if (tab == 1) 0 else 1 }) else if (sideNav != SideNav.None) Spacer(Modifier.height(12.dp)) else PrismaTopBar(session = session, onAvatar = { push(Destination.Settings) }) },
                     )
                   } else if (legacyHome) {
                     // Legacy: 1.0's greeting header and big banner on top, then Prisma's sections
@@ -872,11 +879,11 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
                 if (prismaHomeUi) PrismaSearch(
                     session = session,
                     onClose = { showSearch = false },
-                    onAvatar = { showSearch = false; push(Destination.Settings) },
+                    onAvatar = if (sideNav != SideNav.None) null else ({ showSearch = false; push(Destination.Settings) }),
                     onPlay = playItem,
                     onOpen = openItem,
                     onRadio = { q -> push(Destination.Radio(q)) },
-                    bottomPadding = 150.dp + PrismaBarHeight,
+                    bottomPadding = if (sideNav != SideNav.None) 40.dp else 150.dp + PrismaBarHeight,
                 ) else SearchScreen(
                     onClose = { showSearch = false },
                     onPlay = playItem,
@@ -994,7 +1001,7 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
             val dockTabs = !shell && !keyboardUp && !settings.topSearch
             val oneRow = !legacyMini && settings.dockOneRow && conf.screenWidthDp >= 840 && dockTabs
             // Kept in an AnimatedVisibility so the player can grow out of the mini player and fold back.
-            androidx.compose.animation.AnimatedVisibility(visible = barVisible, enter = EnterTransition.None, exit = ExitTransition.None, modifier = Modifier.align(Alignment.BottomCenter)) {
+            androidx.compose.animation.AnimatedVisibility(visible = barVisible && sideNav == SideNav.None, enter = EnterTransition.None, exit = ExitTransition.None, modifier = Modifier.align(Alignment.BottomCenter)) {
                 PrismaTabBar(
                     tab = tab,
                     onTab = { t ->
@@ -1030,6 +1037,38 @@ fun HomeScreen(session: Session, onSignOut: () -> Unit) {
         }
 
 
+        // Tablets: the sidebar. The player grows out of its song card and covers it while open.
+        if (sideNav != SideNav.None) {
+            val sideVideo = app.wave.music.playback.Video.open?.takeIf { app.wave.music.playback.Video.minimized }
+            val sideVideoState by (app.wave.music.playback.Video.engine?.state ?: kotlinx.coroutines.flow.MutableStateFlow(app.wave.music.playback.VideoState())).collectAsState()
+            androidx.compose.animation.AnimatedVisibility(visible = !showPlayer, enter = EnterTransition.None, exit = ExitTransition.None, modifier = Modifier.align(Alignment.CenterStart)) {
+                PrismaSidebar(
+                    mode = sideNav,
+                    selected = if (showSearch) 2 else tab,
+                    onTab = { t ->
+                        if (t == 2) {
+                            showSearch = true
+                        } else {
+                            showSearch = false
+                            if (t == tab && stack.isEmpty()) scope.launch { listState.animateScrollToItem(0) }
+                            while (stack.isNotEmpty()) pop()
+                            tab = t
+                        }
+                    },
+                    session = session,
+                    playlists = myPlaylists,
+                    page = stack.lastOrNull(),
+                    onOpen = { push(it) },
+                    onAvatar = { push(Destination.Settings) },
+                    now = if (sideVideo != null) app.wave.music.playback.NowPlaying(sideVideo.videoId, sideVideo.title, sideVideo.artist, sideVideo.thumbnail) else pendingSong ?: player.current,
+                    playing = if (sideVideo != null) sideVideoState.playing else player.isPlaying,
+                    loading = if (sideVideo != null) !sideVideoState.firstFrame && sideVideoState.error == null else preparing,
+                    video = sideVideo != null,
+                    onOpenPlayer = { if (sideVideo != null) app.wave.music.playback.Video.minimized = false else openPlayer(null) },
+                    visibility = this,
+                )
+            }
+        }
         AnimatedVisibility(
             visible = showPlayer && player.current != null,
             // Docked, the player takes its share of the window on its side.

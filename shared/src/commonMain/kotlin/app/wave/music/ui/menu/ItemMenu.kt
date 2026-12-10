@@ -1,5 +1,6 @@
 package app.wave.music.ui.menu
 
+import app.wave.music.ui.components.liquidGlass
 import androidx.compose.material.icons.rounded.Downloading
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Download
@@ -585,15 +586,23 @@ private fun MorphMenu(onDismiss: () -> Unit, content: @Composable () -> Unit) {
                             clip = true
                             shadowElevation = 16.dp.toPx() * progress.value.coerceIn(0f, 1f)
                         }
-                        .glass(haze, 28.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainerHigh.copy(alpha = 0.62f))), Color.Transparent)
-                        .drawBehind {
-                            // Starts as the button's own color, then gives way to the frosted glass.
-                            val p = (progress.value * 1.6f).coerceIn(0f, 1f)
-                            val glass = if (haze != null && app.wave.music.platform.PrismaLook.blur > 0) Color.Transparent else c.surfaceContainerHigh
-                            drawRect(androidx.compose.ui.graphics.lerp(from.color, glass, p))
-                            drawRect(Color.White.copy(alpha = 0.04f))
-                        },
+
                 ) {
+                    // The glass, in its own layer behind the rows, so Droplets' lens bends only the
+                    // backdrop at the edges, never the icons and words.
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .liquidGlass(shape, accent = c.primary)
+                            .glass(haze, 28.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainerHigh.copy(alpha = 0.62f))), Color.Transparent, droplet = true, dropletAccent = c.primary)
+                            .drawBehind {
+                                // Starts as the button's own color, then gives way to the frosted glass.
+                                val p = (progress.value * 1.6f).coerceIn(0f, 1f)
+                                val glass = if (haze != null && app.wave.music.platform.PrismaLook.blur > 0) Color.Transparent else c.surfaceContainerHigh
+                                drawRect(androidx.compose.ui.graphics.lerp(from.color, glass, p))
+                                drawRect(Color.White.copy(alpha = 0.04f))
+                            },
+                    )
                     Column(
                         Modifier
                             .widthIn(min = 200.dp, max = 264.dp)

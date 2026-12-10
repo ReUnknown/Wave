@@ -564,6 +564,8 @@ Playing now	Sonando ahora
 Getting the songs…	Cargando las canciones…
 Beta updates	Actualizaciones beta
 Try new versions early. They can have rough edges	Prueba las versiones nuevas antes. Pueden tener detalles por pulir
+Droplets UI (Beta)	Droplets UI (Beta)
+Liquid glass in the song's colors: menus, the bar, glossy buttons and water-drop switches. Needs blur on	Cristal líquido con los colores de la canción: menús, la barra, botones brillantes e interruptores de gota. Necesita el desenfoque activado
 """,
     ).joinToString("")
 }

@@ -1,5 +1,6 @@
 package app.wave.music.ui.settings
 
+import app.wave.music.ui.components.liquidGlass
 import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PhoneAndroid
@@ -54,6 +55,7 @@ import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Contrast
@@ -175,6 +177,7 @@ private fun SettingsPageFrame(title: String, onBack: () -> Unit, content: LazyLi
     val c = MaterialTheme.colorScheme
     val top = topInset()
     Box(Modifier.fillMaxSize().blocksTouchesBelow().background(c.background), contentAlignment = Alignment.TopCenter) {
+        app.wave.music.ui.home.PageBackdrop()
         LazyColumn(Modifier.widthIn(max = 720.dp).fillMaxSize(), contentPadding = PaddingValues(top = top + 8.dp, bottom = 40.dp + LocalMiniPlayerSpace.current)) {
             item {
                 Box(
@@ -335,6 +338,7 @@ fun PrismaSettingsPage(section: SettingsSection, onBack: () -> Unit, open: (Sett
                 item {
                     Choice(Icons.Rounded.BlurOn, "Blur", "Frosted glass on the bar, menus and page tops", listOf(0 to "Off", 1 to "Light", 2 to "Full"), settings.blurLevel) { v -> change { it.copy(blurLevel = v) } }
                 }
+                item { Toggle(Icons.Rounded.WaterDrop, "Droplets UI (Beta)", "Liquid glass in the song's colors: menus, the bar, glossy buttons and water-drop switches. Needs blur on", settings.droplets) { on -> change { it.copy(droplets = on) } } }
                 item { Toggle(Icons.Rounded.DarkMode, "AMOLED black", "Pure black backgrounds in dark mode", settings.amoled) { on -> change { it.copy(amoled = on) } } }
                 item {
                     Choice(Icons.Rounded.FormatSize, "Text size", "On top of your phone's own text size", listOf(0.9f to "Smaller", 1f to "Default", 1.12f to "Bigger"), settings.textScale) { v -> change { it.copy(textScale = v) } }
@@ -823,8 +827,16 @@ private fun ActionRow(icon: ImageVector, title: String, description: String, onC
 @Composable
 private fun Tile(icon: ImageVector) {
     val c = MaterialTheme.colorScheme
-    Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(c.secondaryContainer), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = c.onSecondaryContainer)
+    val drop = app.wave.music.platform.PrismaLook.droplets
+    // Droplets UI: a small pane of the song's color, glass-rimmed.
+    Box(
+        Modifier.size(44.dp)
+            .liquidGlass(RoundedCornerShape(15.dp), accent = c.primary, refraction = 8f)
+            .clip(RoundedCornerShape(15.dp))
+            .background(if (drop) c.primary.copy(alpha = 0.2f) else c.secondaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = if (drop) androidx.compose.ui.graphics.lerp(c.primary, c.onBackground, 0.35f) else c.onSecondaryContainer)
     }
 }
 
@@ -841,7 +853,7 @@ private fun Toggle(icon: ImageVector, title: String, description: String, checke
             Text(title, color = c.onBackground, style = display(17.sp, FontWeight.SemiBold))
             Text(description, color = c.onBackground.copy(alpha = 0.6f), style = body(13.sp).copy(lineHeight = 17.sp))
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        app.wave.music.ui.components.WaveSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
 
@@ -862,7 +874,7 @@ private fun <T> Choice(icon: ImageVector, title: String, description: String, op
                 val outer by animateDpAsState(if (on) 22.dp else 8.dp, WaveMotion.bouncy(), label = "segment")
                 val start = if (i == 0) 22.dp else outer
                 val end = if (i == options.lastIndex) 22.dp else outer
-                val fill by animateColorAsState(if (on) c.primary else c.surfaceContainerHighest, tween(160), label = "segmentFill")
+                val fill by animateColorAsState(if (on) c.primary else if (app.wave.music.platform.PrismaLook.droplets) c.onSurface.copy(alpha = 0.08f) else c.surfaceContainerHighest, tween(160), label = "segmentFill")
                 val ink by animateColorAsState(if (on) c.onPrimary else c.onSurface, tween(160), label = "segmentInk")
                 Box(
                     Modifier.weight(1f).height(44.dp).pressable(RoundedCornerShape(start, end, end, start), fill, pressedScale = 0.94f) { onPick(value) },

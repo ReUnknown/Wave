@@ -1,5 +1,6 @@
 package app.wave.music.ui.video
 
+import app.wave.music.ui.components.liquidGlass
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -224,6 +225,7 @@ fun VideosScreen(actions: PageActions) {
     val wide = currentWindowDp().screenWidthDp >= 700
     val cardWidth = if (wide) 300.dp else 264.dp
     Box(Modifier.fillMaxSize().blocksTouchesBelow().background(c.background)) {
+        app.wave.music.ui.home.PageBackdrop()
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp + LocalMiniPlayerSpace.current)) {
             item {
                 Column(Modifier.topBarPadding().padding(horizontal = 16.dp)) {
@@ -1054,15 +1056,21 @@ private fun GlassMenu(glass: dev.chrisbanes.haze.HazeState?, anchor: Rect, origi
                         clip = true
                         shadowElevation = 16.dp.toPx() * progress.value.coerceIn(0f, 1f)
                     }
-                    .glass(glass, 28.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainerHigh.copy(alpha = 0.62f))), Color.Transparent)
-                    .drawBehind {
-                        // Starts as the button's own color, then gives way to the frosted glass.
-                        val k = (progress.value * 1.6f).coerceIn(0f, 1f)
-                        val glassFill = if (glass != null && PrismaLook.blur > 0) Color.White.copy(alpha = 0.04f) else c.surfaceContainerHigh
-                        drawRect(androidx.compose.ui.graphics.lerp(from, glassFill, k))
-                    }
                     .pointerInput(Unit) { detectTapGestures { } },
             ) {
+                // The glass behind the rows, so Droplets' lens bends only the backdrop.
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .liquidGlass(shape, accent = c.primary)
+                        .glass(glass, 28.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainerHigh.copy(alpha = 0.62f))), Color.Transparent, droplet = true, dropletAccent = c.primary)
+                        .drawBehind {
+                            // Starts as the button's own color, then gives way to the frosted glass.
+                            val k = (progress.value * 1.6f).coerceIn(0f, 1f)
+                            val glassFill = if (glass != null && PrismaLook.blur > 0) Color.White.copy(alpha = 0.04f) else c.surfaceContainerHigh
+                            drawRect(androidx.compose.ui.graphics.lerp(from, glassFill, k))
+                        },
+                )
                 Column(
                     Modifier
                         .graphicsLayer {

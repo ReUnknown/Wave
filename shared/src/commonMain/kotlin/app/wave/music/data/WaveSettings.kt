@@ -28,6 +28,8 @@ data class Settings(
     val checkUpdates: Boolean = true,
     /** Also offer pre-releases (betas) of the next version. */
     val betaUpdates: Boolean = false,
+    /** Customize › Appearance › Droplets UI: liquid-glass menus and dock. Off by default. */
+    val droplets: Boolean = false,
     /** Computers: the player opens beside the app (half the window) instead of filling it. */
     val splitPlayer: Boolean = false,
     /** Wave's own volume (0..1), separate from the device's, like YouTube's volume slider. */
@@ -158,6 +160,7 @@ object WaveSettings {
     private val lowPower = booleanPreferencesKey("low_power_playback")
     private val updates = booleanPreferencesKey("check_updates")
     private val betaUpdatesKey = booleanPreferencesKey("beta_updates")
+    private val dropletsKey = booleanPreferencesKey("droplets_ui")
     private val split = booleanPreferencesKey("split_player")
     private val volume = androidx.datastore.preferences.core.floatPreferencesKey("app_volume")
     private val scale = androidx.datastore.preferences.core.floatPreferencesKey("ui_scale")
@@ -227,6 +230,7 @@ object WaveSettings {
             lowPowerPlayback = p[lowPower] ?: true,
             checkUpdates = p[updates] ?: true,
             betaUpdates = p[betaUpdatesKey] ?: false,
+            droplets = p[dropletsKey] ?: false,
             splitPlayer = p[split] ?: false,
             appVolume = p[volume] ?: 1f,
             uiScale = p[scale] ?: 0.9f,
@@ -300,6 +304,7 @@ object WaveSettings {
             it[lowPower] = next.lowPowerPlayback
             it[updates] = next.checkUpdates
             it[betaUpdatesKey] = next.betaUpdates
+            it[dropletsKey] = next.droplets
             it[split] = next.splitPlayer
             it[volume] = next.appVolume
             it[scale] = next.uiScale

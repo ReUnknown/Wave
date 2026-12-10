@@ -337,7 +337,7 @@ private fun <T> PageFrame(
                             // A generous info column, and the songs right beside it at a readable width,
                             // so big windows feel full without stretching rows edge to edge.
                             BoxWithConstraints(Modifier.fillMaxSize()) {
-                                val side = (maxWidth * 0.34f).coerceIn(320.dp, 500.dp)
+                                val side = (maxWidth * 0.36f).coerceIn(340.dp, 500.dp)
                                 Row(Modifier.fillMaxSize()) {
                                     val sideMenu = LocalItemMenu.current
                                     SideHero(info, Modifier.width(side).fillMaxHeight()) { info.item?.let { sideMenu.open(MenuTarget.Collection(it, onItsPage = true)) } }
@@ -540,7 +540,8 @@ private fun CollectionButtons(info: HeaderInfo, onAdd: () -> Unit) {
     Row(Modifier.padding(top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         RoundButton(info.secondary.second, info.secondary.first, onClick = info.onSecondary)
         Row(
-            Modifier.width(196.dp).height(52.dp).pressable(CircleShape, c.primary, pressedScale = 0.95f, onClick = info.onPrimary),
+            // Narrower when the room is tight (the side column on tablets), so + never gets cut off.
+            Modifier.weight(1f, fill = false).width(196.dp).height(52.dp).pressable(CircleShape, c.primary, pressedScale = 0.95f, onClick = info.onPrimary),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {

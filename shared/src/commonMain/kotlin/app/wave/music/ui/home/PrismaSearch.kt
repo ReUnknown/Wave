@@ -197,7 +197,8 @@ private sealed interface Found {
 fun PrismaSearch(
     session: Session,
     onClose: () -> Unit,
-    onAvatar: () -> Unit,
+    /** Null on tablets, where the sidebar already has your account. */
+    onAvatar: (() -> Unit)?,
     onPlay: (YTItem, Boolean) -> Unit,
     onOpen: (YTItem) -> Unit,
     onRadio: (String) -> Unit = {},
@@ -460,7 +461,7 @@ fun PrismaSearch(
                     }
                 }
             }
-            Box(
+            if (onAvatar != null) Box(
                 Modifier
                     .size(52.dp)
                     .clip(CircleShape)

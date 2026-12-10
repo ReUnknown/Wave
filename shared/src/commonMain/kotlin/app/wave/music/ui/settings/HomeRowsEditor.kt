@@ -197,7 +197,7 @@ internal fun HomeRowsEditor(onBack: () -> Unit) {
                                     Text(HomeRows.names[key].orEmpty(), color = c.onSurface, style = display(16.sp, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(if (on) about[key].orEmpty() else "Hidden from your home", color = c.onSurfaceVariant, style = body(12.5.sp).copy(lineHeight = 16.sp), maxLines = 2)
                                 }
-                                Switch(checked = on, onCheckedChange = { v -> save(rows.map { if (it.first == key) key to v else it }) })
+                                app.wave.music.ui.components.WaveSwitch(checked = on, onCheckedChange = { v -> save(rows.map { if (it.first == key) key to v else it }) })
                             }
                         }
                     }

@@ -96,7 +96,7 @@ object RenderApp {
         kotlinx.coroutines.runBlocking { app.wave.music.data.WaveSettings.load() }
         val rawMode = args.getOrNull(3) ?: "home"
         // Prefixes for renders in another language or look: es-, de-, hc- (high contrast).
-        val mode = rawMode.removePrefix("es-").removePrefix("de-").removePrefix("hc-")
+        val mode = rawMode.removePrefix("drop-").removePrefix("es-").removePrefix("de-").removePrefix("hc-")
         val w = args.getOrNull(1)?.toIntOrNull() ?: 1120
         val h = args.getOrNull(2)?.toIntOrNull() ?: 740
         PlayerConnection.backend = if (mode == "home") idleBackend() else fakeBackend()
@@ -109,6 +109,7 @@ object RenderApp {
         if (rawMode.startsWith("es-")) app.wave.music.data.WaveSettings.preview { it.copy(language = "es") }
         if (rawMode.startsWith("de-")) app.wave.music.data.WaveSettings.preview { it.copy(language = "de") }
         if (rawMode.contains("hc-")) app.wave.music.data.WaveSettings.preview { it.copy(highContrast = true) }
+        app.wave.music.data.WaveSettings.preview { it.copy(droplets = rawMode.startsWith("drop-")) }
         when (mode) {
             "topsearch" -> app.wave.music.data.WaveSettings.preview { it.copy(topSearch = true) }
             "radiofirst" -> app.wave.music.data.WaveSettings.preview { it.copy(homeRows = "radio:1,picks:0,recent:1,playlists:1,feed:1") }

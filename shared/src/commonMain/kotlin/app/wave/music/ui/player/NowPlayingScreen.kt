@@ -225,6 +225,11 @@ fun NowPlayingScreen(
                 onQueue = { showQueue = true },
                 onLyrics = { showLyrics = true },
             )
+        } else if (maxWidth >= 600.dp && !docked) {
+            TallNowPlaying(
+                inner, state, song, position, onClose, onToggleSize, docked,
+                onQueue = { showQueue = true }, onLyrics = { showLyrics = true },
+            )
         } else
         BoxWithConstraints(
             Modifier
@@ -512,6 +517,58 @@ private fun ExtrasDrawer(state: PlayerUiState, modifier: Modifier = Modifier) {
         RevealHandle(reveal, c.onBackground.copy(alpha = 0.35f))
         RevealBox(reveal) {
             PlaybackExtras(state.speed, c.onBackground, c.primary, c.onPrimary, Modifier.padding(top = 4.dp, bottom = 4.dp))
+        }
+    }
+}
+
+/**
+ * Tablets held upright: the cover as a big rounded card over the song's blurred colors, with the
+ * controls under it, all kept to a comfortable width instead of stretched edge to edge.
+ */
+@Composable
+private fun TallNowPlaying(
+    inner: Modifier,
+    state: PlayerUiState,
+    song: NowPlaying,
+    position: androidx.compose.runtime.State<Long>,
+    onClose: () -> Unit,
+    onToggleSize: (() -> Unit)?,
+    docked: Boolean,
+    onQueue: () -> Unit,
+    onLyrics: () -> Unit,
+) {
+    val c = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxSize()) {
+        Crossfade(song.artworkUrl?.atSize(ArtSize.BLUR), Modifier.fillMaxSize(), animationSpec = tween(320), label = "tallBackdrop") { art ->
+            BlurredImage(art, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.3f; scaleY = 1.3f }, radius = 96.dp)
+        }
+        Box(Modifier.fillMaxSize().background(c.background.copy(alpha = 0.55f)))
+        Header(state, song, onClose, Modifier.topBarPadding().then(inner), onToggleSize, docked)
+        BoxWithConstraints(Modifier.fillMaxSize().topBarPadding().navigationBarsPadding().then(inner).padding(top = 64.dp, bottom = 24.dp)) {
+            // The cover takes what the controls leave, up to the column's width.
+            val column = minOf(maxWidth - 80.dp, 600.dp)
+            val cover = minOf(column, maxHeight - 470.dp).coerceAtLeast(200.dp)
+            Column(
+                Modifier.align(Alignment.Center).width(column),
+                verticalArrangement = Arrangement.spacedBy(22.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                AnimatedContent(
+                    targetState = song.artworkUrl?.atSize(ArtSize.FULL),
+                    transitionSpec = { fadeIn(tween(320, easing = WaveMotion.Emphasized)) togetherWith fadeOut(tween(1, delayMillis = 320)) },
+                    modifier = Modifier
+                        .size(cover)
+                        .shadow(24.dp, RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(32.dp)))
+                        .clip(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(32.dp)))
+                        .background(c.surfaceContainerHigh),
+                    label = "tallArt",
+                ) { art -> AsyncImage(art, song.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                Controls(state, song, position, airy = true)
+                if (!app.wave.music.data.isRadioId(song.videoId)) {
+                    PanelButtons(null) { if (it == "lyrics") onLyrics() else if (it == "queue") onQueue() }
+                    PlaybackExtras(state.speed, c.onBackground, c.primary, c.onPrimary)
+                }
+            }
         }
     }
 }
