@@ -1,4 +1,5 @@
 package app.wave.music.ui.player
+import app.wave.music.ui.components.DropletFill
 
 import app.wave.music.ui.components.dropletRim
 import androidx.compose.material.icons.rounded.SmartDisplay
@@ -967,9 +968,12 @@ private fun GlassCircle(icon: ImageVector, label: String, modifier: Modifier = M
     Box(
         modifier
             .size(48.dp)
-            .pressable(CircleShape, Color.Black.copy(alpha = 0.32f), pressedScale = 0.86f, onClick = onClick),
+            .pressable(CircleShape, if (app.wave.music.platform.PrismaLook.droplets) Color.Transparent else Color.Black.copy(alpha = 0.32f), pressedScale = 0.86f, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, label, tint = Color.White) }
+    ) {
+        if (app.wave.music.platform.PrismaLook.droplets) DropletFill(CircleShape, Color.Black.copy(alpha = 0.26f))
+        Icon(icon, label, tint = Color.White)
+    }
 }
 
 @Composable

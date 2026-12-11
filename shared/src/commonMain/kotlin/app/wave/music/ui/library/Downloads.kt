@@ -1,4 +1,6 @@
 package app.wave.music.ui.library
+import app.wave.music.ui.components.DropletFill
+import androidx.compose.ui.graphics.Color
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -177,7 +179,13 @@ private fun SongRow(song: NowPlaying, onClick: () -> Unit) {
             Text(song.title, color = c.onBackground, style = body(15.sp, FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(song.artist, color = c.onBackground.copy(alpha = 0.6f), style = body(13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Box(Modifier.size(40.dp).clip(CircleShape).clickable { menu.open(MenuTarget.Song(song.videoId, song.title, song.artist, song.artworkUrl, album = song.album)) }, contentAlignment = Alignment.Center) {
+        val dots = PrismaLook.droplets
+        val openMenu = { menu.open(MenuTarget.Song(song.videoId, song.title, song.artist, song.artworkUrl, album = song.album)) }
+        Box(
+            Modifier.size(40.dp).then(if (dots) Modifier.padding(2.dp).pressable(CircleShape, Color.Transparent, pressedScale = 0.86f, onClick = openMenu) else Modifier.clip(CircleShape).clickable(onClick = openMenu)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (dots) DropletFill(CircleShape, c.onBackground.copy(alpha = 0.07f), c.primary)
             Icon(Icons.Rounded.MoreVert, "More options", tint = c.onBackground.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
         }
     }

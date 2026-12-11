@@ -1,4 +1,5 @@
 package app.wave.music.ui.detail
+import app.wave.music.ui.components.DropletFill
 
 import app.wave.music.ui.components.glass
 import dev.chrisbanes.haze.hazeEffect
@@ -410,9 +411,12 @@ private fun <T> PageFrame(
                         .padding(12.dp)
                         .size(48.dp)
                         .menuAnchor(Color.Black.copy(alpha = 0.32f), Color.White)
-                        .pressable(CircleShape, Color.Black.copy(alpha = 0.32f), pressedScale = 0.86f) { menu.open(MenuTarget.Collection(pageItem, onItsPage = true)) },
+                        .pressable(CircleShape, if (app.wave.music.platform.PrismaLook.droplets) Color.Transparent else Color.Black.copy(alpha = 0.32f), pressedScale = 0.86f) { menu.open(MenuTarget.Collection(pageItem, onItsPage = true)) },
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Rounded.MoreVert, "More options", tint = Color.White) }
+                ) {
+                    if (app.wave.music.platform.PrismaLook.droplets) DropletFill(CircleShape, Color.Black.copy(alpha = 0.26f))
+                    Icon(Icons.Rounded.MoreVert, "More options", tint = Color.White)
+                }
             }
         }
     }

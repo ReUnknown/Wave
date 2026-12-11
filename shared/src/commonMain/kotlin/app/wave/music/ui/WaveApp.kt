@@ -28,6 +28,7 @@ import app.wave.music.ui.welcome.WelcomeScreen
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * Wave, on any screen: restores your session, then shows sign-in, the welcome page or home.
@@ -81,13 +82,23 @@ fun WaveApp(
               kotlinx.coroutines.coroutineScope {
                   launch { androidx.compose.runtime.snapshotFlow { glow.value }.collect { app.wave.music.platform.PrismaLook.pulse = it } }
                   launch { androidx.compose.runtime.snapshotFlow { ring.value }.collect { app.wave.music.platform.PrismaLook.beatRing = it } }
+                  // The edges breathe with how loud it is, so they're always moving a little...
+                  launch {
+                      // Paused, the level stops arriving: let it settle back to still.
+                      app.wave.music.playback.BeatBus.level.collectLatest { lv ->
+                          kotlinx.coroutines.coroutineScope {
+                              launch { glow.animateTo((lv * 0.32f).coerceIn(0f, 0.35f), androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 60f)) }
+                              kotlinx.coroutines.delay(900)
+                              glow.animateTo(0f, androidx.compose.animation.core.tween(1200))
+                          }
+                      }
+                  }
+                  // ...and each beat sends a faint ring through the bar.
                   var last = app.wave.music.playback.BeatBus.beat.value
                   app.wave.music.playback.BeatBus.beat.collect { t ->
                       if (t == last) return@collect
                       last = t
-                      val strength = (0.55f + app.wave.music.playback.BeatBus.level.value * 0.45f).coerceIn(0.4f, 1f)
-                      launch { glow.animateTo(strength, androidx.compose.animation.core.tween(70)); glow.animateTo(0f, androidx.compose.animation.core.tween(620, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
-                      launch { ring.snapTo(0f); ring.animateTo(1f, androidx.compose.animation.core.tween(820, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
+                      launch { ring.snapTo(0f); ring.animateTo(1f, androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
                   }
               }
           }

@@ -30,6 +30,8 @@ fun Modifier.glass(
     droplet: Boolean = false,
     /** Droplets: a wash of this color (the song's) through the glass. */
     dropletAccent: Color? = null,
+    /** Droplets in dark mode: how much darker the glass is (menus go darker than the bar). */
+    dropletShade: Float = 0.16f,
 ): Modifier {
     val level = PrismaLook.blur
     if (droplet && PrismaLook.droplets && state != null && level > 0) {
@@ -38,7 +40,7 @@ fun Modifier.glass(
             // covers still read. Light mode gets a milkier white so it doesn't go grey.
             blurRadius = radius * 0.75f
             backgroundColor = background
-            this.tints = tints.map { HazeTint(it.color.copy(alpha = it.color.alpha * 0.6f)) } + HazeTint(Color.White.copy(alpha = if (PrismaLook.lightUi) 0.22f else 0.04f)) +
+            this.tints = tints.map { HazeTint(it.color.copy(alpha = it.color.alpha * (if (PrismaLook.lightUi) 0.6f else 0.85f))) } + HazeTint(if (PrismaLook.lightUi) Color.White.copy(alpha = 0.22f) else Color.Black.copy(alpha = dropletShade)) +
                 (dropletAccent?.let { listOf(HazeTint(it.copy(alpha = if (PrismaLook.lightUi) 0.06f else 0.08f))) } ?: emptyList())
             noiseFactor = 0f
         }
@@ -74,7 +76,7 @@ fun Modifier.dropletRim(
         val b = outline.bounds
         if (b.width <= 0f || b.height <= 0f) return@drawWithContent
         val light = PrismaLook.lightUi
-        val beat = 1f + PrismaLook.pulse * 0.6f
+        val beat = 1f + PrismaLook.pulse * 0.45f
         // Soft sheen over the top.
         drawPath(path, Brush.verticalGradient(0f to Color.White.copy(alpha = if (gloss) 0.14f else if (light) 0.18f else 0.05f), 0.5f to Color.Transparent, startY = b.top, endY = b.bottom))
         // The rim: faint, a touch brighter at the top, the song's color whispering at the bottom.
@@ -103,7 +105,7 @@ fun Modifier.dropletBeatRing(shape: androidx.compose.ui.graphics.Shape, accent: 
             val far = kotlin.math.hypot(b.width, b.height) / 2f
             val r = far * (0.15f + 0.85f * ring)
             val fade = (1f - ring) * (1f - ring)
-            drawCircle(glow.copy(alpha = 0.22f * fade), r, b.center, style = androidx.compose.ui.graphics.drawscope.Stroke((10.dp.toPx() * (1f - ring)).coerceAtLeast(1f)))
-            drawCircle(Color.White.copy(alpha = 0.10f * fade), r - 4.dp.toPx(), b.center, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+            drawCircle(glow.copy(alpha = 0.07f * fade), r, b.center, style = androidx.compose.ui.graphics.drawscope.Stroke((10.dp.toPx() * (1f - ring)).coerceAtLeast(1f)))
+            drawCircle(Color.White.copy(alpha = 0.035f * fade), r - 4.dp.toPx(), b.center, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
         }
     }

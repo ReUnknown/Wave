@@ -594,7 +594,7 @@ private fun MorphMenu(onDismiss: () -> Unit, content: @Composable () -> Unit) {
                         Modifier
                             .matchParentSize()
                             .liquidGlass(shape, accent = c.primary)
-                            .glass(haze, 28.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainerHigh.copy(alpha = 0.62f))), Color.Transparent, droplet = true, dropletAccent = c.primary)
+                            .glass(haze, 28.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainerHigh.copy(alpha = 0.62f))), Color.Transparent, droplet = true, dropletShade = 0.42f, dropletAccent = c.primary)
                             .drawBehind {
                                 // Starts as the button's own color, then gives way to the frosted glass.
                                 val p = (progress.value * 1.6f).coerceIn(0f, 1f)

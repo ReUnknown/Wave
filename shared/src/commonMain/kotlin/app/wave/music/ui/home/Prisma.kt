@@ -1,4 +1,5 @@
 package app.wave.music.ui.home
+import app.wave.music.ui.components.DropletFill
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
 import app.wave.music.ui.components.drawGoo
@@ -792,7 +793,13 @@ private fun SongLine(song: SongItem, onClick: () -> Unit) {
             Text(song.title, color = c.onBackground, style = body(15.sp, FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(song.artists.joinToString { it.name }, color = c.onBackground.copy(alpha = 0.6f), style = body(13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Box(Modifier.size(36.dp).tourTarget("menu").menuAnchor(c.background, c.onBackground.copy(alpha = 0.6f)).clip(CircleShape).clickable { menu.openFor(song) }, contentAlignment = Alignment.Center) {
+        val dots = app.wave.music.platform.PrismaLook.droplets
+        Box(
+            Modifier.size(36.dp).tourTarget("menu").menuAnchor(c.background, c.onBackground.copy(alpha = 0.6f))
+                .then(if (dots) Modifier.pressable(CircleShape, Color.Transparent, pressedScale = 0.86f) { menu.openFor(song) } else Modifier.clip(CircleShape).clickable { menu.openFor(song) }),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (dots) DropletFill(CircleShape, c.onBackground.copy(alpha = 0.07f), c.primary)
             Icon(Icons.Rounded.MoreVert, "More", tint = c.onBackground.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
         }
     }

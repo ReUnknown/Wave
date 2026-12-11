@@ -241,8 +241,8 @@ fun Modifier.pressable(
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 held = true
-                scope.launch { sx.animateTo(1f + grow, spring(dampingRatio = 0.42f, stiffness = 289f)) }
-                scope.launch { sy.animateTo(1f + grow * 0.8f, spring(dampingRatio = 0.34f, stiffness = 144f)) }
+                scope.launch { sx.animateTo(1f + grow, spring(dampingRatio = 0.55f, stiffness = 320f)) }
+                scope.launch { sy.animateTo(1f + grow * 0.8f, spring(dampingRatio = 0.5f, stiffness = 220f)) }
                 if (!app.wave.music.platform.PrismaLook.calm) {
                     // A drop and its echo: a second, fainter ring a moment behind the first.
                     for (lag in listOf(0L, 140L)) {
@@ -265,9 +265,9 @@ fun Modifier.pressable(
                 }
                 held = false
                 // Let go: it squashes, then jiggles back (low damping, so it settles like a drop).
-                val kick = grow * 9f
-                scope.launch { sx.animateTo(1f, spring(dampingRatio = 0.28f, stiffness = 260f), initialVelocity = kick) }
-                scope.launch { sy.animateTo(1f, spring(dampingRatio = 0.28f, stiffness = 200f), initialVelocity = -kick * 1.2f) }
+                val kick = grow * 5f
+                scope.launch { sx.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 300f), initialVelocity = kick) }
+                scope.launch { sy.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 240f), initialVelocity = -kick * 1.1f) }
                 scope.launch { pull.animateTo(androidx.compose.ui.geometry.Offset.Zero, spring(dampingRatio = 0.45f, stiffness = 256f)) }
             }
         }
@@ -275,8 +275,8 @@ fun Modifier.pressable(
             // Pulled toward your finger, it stretches that way and thins the other way.
             val px = kotlin.math.abs(pull.value.x) / maxPull
             val py = kotlin.math.abs(pull.value.y) / maxPull
-            scaleX = sx.value * (1f + 0.05f * px - 0.03f * py)
-            scaleY = sy.value * (1f + 0.05f * py - 0.03f * px)
+            scaleX = sx.value * (1f + 0.04f * px - 0.025f * py)
+            scaleY = sy.value * (1f + 0.04f * py - 0.025f * px)
             translationX = pull.value.x
             translationY = pull.value.y
         }
@@ -292,8 +292,8 @@ fun Modifier.pressable(
                     val r = far * (0.06f + 0.94f * t)
                     val fade = (1f - t) * (1f - t) * echo
                     // A soft crest in the song's color with a thin bright line inside it.
-                    drawCircle(ringInk.copy(alpha = 0.22f * fade), r + 2.dp.toPx(), at, style = androidx.compose.ui.graphics.drawscope.Stroke((8.dp.toPx() * (1f - t)).coerceAtLeast(1f)))
-                    drawCircle(Color.White.copy(alpha = 0.26f * fade), r - 1.dp.toPx(), at, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                    drawCircle(ringInk.copy(alpha = 0.16f * fade), r + 2.dp.toPx(), at, style = androidx.compose.ui.graphics.drawscope.Stroke((8.dp.toPx() * (1f - t)).coerceAtLeast(1f)))
+                    drawCircle(Color.White.copy(alpha = 0.18f * fade), r - 1.dp.toPx(), at, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
                 }
             },
         )

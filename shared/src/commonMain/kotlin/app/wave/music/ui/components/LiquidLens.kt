@@ -1,5 +1,6 @@
 package app.wave.music.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -90,7 +91,7 @@ half4 main(float2 p) {
     float lit = clamp(dot(n, normalize(float2(-0.4, -1.0))) * 0.5 + 0.5, 0.0, 1.0);
     float fres = pow(edge, 6.0) * 0.02;
     float3 tint = mix(float3(1.0), float3(0.12, 0.6, 1.2), 0.85);
-    float rimA = rim * (0.25 + 0.75 * lit) * rimMask * mix(0.7, 1.0, dark) * (1.0 + pulse * 0.6);
+    float rimA = rim * (0.25 + 0.75 * lit) * rimMask * mix(0.7, 1.0, dark) * (1.0 + pulse * 0.45);
     // Dark: a cool, light rim. Light: a white rim would vanish, so it's darker below, white on top.
     float3 rimCol = mix(mix(col * 0.72, float3(1.0), lit * lit), tint * 0.6 + float3(0.4), dark);
     col = mix(col, rimCol, clamp(rimA * 0.55, 0.0, 1.0)) + float3(fres);
@@ -130,3 +131,19 @@ fun Modifier.liquidGlass(
         this.shape = shape
     }
 }
+
+/**
+ * Droplets: a small glass button's body, drawn behind its icon (so the lens doesn't bend the
+ * icon). Put it first inside the button's Box and pass the button Color.Transparent.
+ */
+@androidx.compose.runtime.Composable
+fun androidx.compose.foundation.layout.BoxScope.DropletFill(shape: Shape, fill: Color, accent: Color? = null) {
+    androidx.compose.foundation.layout.Box(
+        Modifier.matchParentSize()
+            .liquidGlass(shape, accent = accent, refraction = 8f)
+            .background(fill, shape),
+    )
+}
+
+/** Droplets: the fill a small glass button gets (darker in dark mode, milky in light). */
+val dropletButtonFill: Color get() = if (PrismaLook.lightUi) Color.White.copy(alpha = 0.42f) else Color.Black.copy(alpha = 0.26f)

@@ -1,4 +1,5 @@
 package app.wave.music.ui.video
+import app.wave.music.ui.components.DropletFill
 
 import app.wave.music.ui.components.dropletRim
 import app.wave.music.ui.components.liquidGlass
@@ -652,7 +653,9 @@ private fun Modifier.alpha0() = graphicsLayer { alpha = 0f }
 /** The music player's round glass button (top corners). */
 @Composable
 private fun GlassButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).pressable(CircleShape, Color.Black.copy(alpha = 0.32f), pressedScale = 0.86f, onClick = onClick), contentAlignment = Alignment.Center) {
+    val drop = PrismaLook.droplets
+    Box(Modifier.size(48.dp).pressable(CircleShape, if (drop) Color.Transparent else Color.Black.copy(alpha = 0.32f), pressedScale = 0.86f, onClick = onClick), contentAlignment = Alignment.Center) {
+        if (drop) DropletFill(CircleShape, Color.Black.copy(alpha = 0.26f))
         Icon(icon, label, tint = Color.White)
     }
 }
@@ -734,7 +737,7 @@ private fun VideoTray(actions: VideoActions) {
             .padding(top = 16.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-            .background(androidx.compose.ui.graphics.lerp(Color.Black, c.primary, 0.12f).copy(alpha = 0.6f))
+            .background(androidx.compose.ui.graphics.lerp(Color.Black, c.primary, if (PrismaLook.droplets) 0.08f else 0.12f).copy(alpha = if (PrismaLook.droplets) 0.72f else 0.6f))
             .dropletRim(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), accent = c.primary)
             .revealDrag(reveal)
             .navigationBarsPadding(),
@@ -898,7 +901,9 @@ private fun WatchingLines(playing: Boolean, color: Color) {
 @Composable
 private fun RowCircle(icon: ImageVector, label: String, size: Dp, enabled: Boolean = true, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    Box(Modifier.size(size).pressable(CircleShape, c.onBackground.copy(alpha = 0.1f), pressedScale = 0.86f, enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
+    val drop = PrismaLook.droplets
+    Box(Modifier.size(size).pressable(CircleShape, if (drop) Color.Transparent else c.onBackground.copy(alpha = 0.1f), pressedScale = 0.86f, enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
+        if (drop) DropletFill(CircleShape, app.wave.music.ui.components.dropletButtonFill, c.primary)
         Icon(icon, label, tint = c.onBackground.copy(alpha = if (enabled) 1f else 0.35f), modifier = Modifier.size(size * 0.5f))
     }
 }
@@ -945,15 +950,19 @@ private fun UpNextPanel(glass: dev.chrisbanes.haze.HazeState?, open: Boolean, si
 private fun ModeChip(icon: ImageVector, label: String, modifier: Modifier, on: Boolean = false, onClick: (Rect) -> Unit) {
     val c = MaterialTheme.colorScheme
     var at by remember { mutableStateOf(Rect.Zero) }
-    val fill = if (on) c.primary else c.onBackground.copy(alpha = 0.08f)
+    val drop = PrismaLook.droplets && !on
+    val fill = if (on) c.primary else if (drop) Color.Transparent else c.onBackground.copy(alpha = 0.08f)
     val ink = if (on) c.onPrimary else c.onBackground.copy(alpha = 0.85f)
-    Row(
-        modifier.fillMaxHeight().onGloballyPositioned { at = it.boundsInRoot() }.pressable(RoundedCornerShape(PrismaLook.corner(22.dp)), fill, pressedScale = 0.95f) { onClick(at) },
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+    val shape = RoundedCornerShape(PrismaLook.corner(22.dp))
+    Box(
+        modifier.fillMaxHeight().onGloballyPositioned { at = it.boundsInRoot() }.pressable(shape, fill, pressedScale = 0.95f) { onClick(at) },
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, tint = ink, modifier = Modifier.size(20.dp))
-        Text("  $label", color = ink, style = body(14.sp, FontWeight.SemiBold), maxLines = 1)
+        if (drop) DropletFill(shape, app.wave.music.ui.components.dropletButtonFill, c.primary)
+        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = ink, modifier = Modifier.size(20.dp))
+            Text("  $label", color = ink, style = body(14.sp, FontWeight.SemiBold), maxLines = 1)
+        }
     }
 }
 
@@ -1066,7 +1075,7 @@ private fun GlassMenu(glass: dev.chrisbanes.haze.HazeState?, anchor: Rect, origi
                     Modifier
                         .matchParentSize()
                         .liquidGlass(shape, accent = c.primary)
-                        .glass(glass, 28.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainerHigh.copy(alpha = 0.62f))), Color.Transparent, droplet = true, dropletAccent = c.primary)
+                        .glass(glass, 28.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainerHigh.copy(alpha = 0.62f))), Color.Transparent, droplet = true, dropletShade = 0.42f, dropletAccent = c.primary)
                         .drawBehind {
                             // Starts as the button's own color, then gives way to the frosted glass.
                             val k = (progress.value * 1.6f).coerceIn(0f, 1f)
@@ -1378,7 +1387,9 @@ private fun GlassPill(glass: Modifier, icon: ImageVector, label: String, on: Boo
 
 @Composable
 private fun CircleButton(icon: ImageVector, label: String, fill: Color, tint: Color, size: Dp, onClick: () -> Unit) {
-    Box(Modifier.size(size).pressable(CircleShape, fill, pressedScale = 0.86f, onClick = onClick), contentAlignment = Alignment.Center) {
+    val drop = PrismaLook.droplets && fill.alpha < 0.5f
+    Box(Modifier.size(size).pressable(CircleShape, if (drop) Color.Transparent else fill, pressedScale = 0.86f, onClick = onClick), contentAlignment = Alignment.Center) {
+        if (drop) DropletFill(CircleShape, app.wave.music.ui.components.dropletButtonFill, MaterialTheme.colorScheme.primary)
         Icon(icon, label, tint = tint, modifier = Modifier.size(size * 0.52f))
     }
 }

@@ -261,23 +261,40 @@ fun DropletSlider(
 
 /**
  * Droplets UI's surface tension: a highlight that moves between items like a drop of water. Its
- * leading edge springs ahead and its trailing edge lags, so it stretches; while stretched the
- * middle pinches into a thin bridge, then it lands and rounds back up. Two springs on a fractional
- * index; [drawGoo] turns them into the shape over the items' measured bounds.
+ * leading edge springs ahead and its trailing edge follows, so it stretches; while stretched the
+ * middle pinches into a thin neck. When it lands it splashes, a ring spreading out like a drop
+ * hitting water, and it wobbles a little before it settles round.
  */
 class Goo internal constructor(
     internal val lead: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
     internal val tail: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
+    internal val splash: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
 )
 
 @Composable
 fun rememberGoo(selected: Int): Goo {
-    val goo = remember { Goo(androidx.compose.animation.core.Animatable(selected.toFloat()), androidx.compose.animation.core.Animatable(selected.toFloat())) }
+    val goo = remember {
+        Goo(
+            androidx.compose.animation.core.Animatable(selected.toFloat()),
+            androidx.compose.animation.core.Animatable(selected.toFloat()),
+            androidx.compose.animation.core.Animatable(1f),
+        )
+    }
     androidx.compose.runtime.LaunchedEffect(selected) {
-        if (app.wave.music.platform.PrismaLook.previewMotion) { goo.lead.snapTo(selected.toFloat()); goo.tail.snapTo(selected + 0.55f); return@LaunchedEffect }
+        if (app.wave.music.platform.PrismaLook.previewMotion) { goo.lead.snapTo(selected.toFloat()); goo.tail.snapTo(selected + 0.55f); goo.splash.snapTo(0.3f); return@LaunchedEffect }
+        if (goo.lead.value == selected.toFloat() && goo.tail.value == selected.toFloat()) return@LaunchedEffect
+        if (app.wave.music.platform.PrismaLook.calm) {
+            goo.lead.snapTo(selected.toFloat()); goo.tail.snapTo(selected.toFloat()); return@LaunchedEffect
+        }
         kotlinx.coroutines.coroutineScope {
-            launch { goo.lead.animateTo(selected.toFloat(), spring(dampingRatio = 0.72f, stiffness = 520f)) }
-            launch { goo.tail.animateTo(selected.toFloat(), spring(dampingRatio = 0.86f, stiffness = 150f)) }
+            launch { goo.lead.animateTo(selected.toFloat(), spring(dampingRatio = 0.7f, stiffness = 420f)) }
+            launch { goo.tail.animateTo(selected.toFloat(), spring(dampingRatio = 0.82f, stiffness = 190f)) }
+            // The splash starts as the front edge arrives.
+            launch {
+                kotlinx.coroutines.delay(120)
+                goo.splash.snapTo(0f)
+                goo.splash.animateTo(1f, androidx.compose.animation.core.tween(760, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+            }
         }
     }
     return goo
@@ -294,25 +311,30 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGoo(goo: Goo, bounds: L
     }
     val lo = minOf(goo.lead.value, goo.tail.value)
     val hi = maxOf(goo.lead.value, goo.tail.value)
-    val left = at(lo).left
-    val right = at(hi).right
     val target = bounds[selected.coerceIn(0, n - 1)]
-    val top = target.top
-    val h = target.height
+    // Landing wobble: a few soft, fading squashes, wide-and-flat then tall-and-thin.
+    val sp = goo.splash.value
+    val wob = if (sp < 1f) kotlin.math.sin(sp * 3f * kotlin.math.PI.toFloat()) * (1f - sp) * (1f - sp) * 0.06f else 0f
+    var left = at(lo).left
+    var right = at(hi).right
+    val grow = (right - left) * wob / 2f
+    left -= grow; right += grow
+    val h = target.height * (1f - wob)
+    val top = target.top + (target.height - h) / 2f
     val capW = target.width
     val span = right - left
     val s = ((span - capW) / capW.coerceAtLeast(1f)).coerceIn(0f, 1f)
     val r = CornerRadius(minOf(corner, h / 2f))
-    if (s < 0.06f) {
+    if (s < 0.05f) {
         drawRoundRect(color, Offset(left, top), Size(span, h), r)
     } else {
-        // Two drops joined by a pinched neck.
-        val cw = (capW * (1f - 0.38f * s)).coerceAtMost(span / 2f)
-        val ch = h * (1f - 0.12f * s)
+        // Two drops joined by a neck that thins as they pull apart.
+        val cw = (capW * (1f - 0.3f * s)).coerceAtMost(span / 2f)
+        val ch = h * (1f - 0.1f * s)
         val cy = top + (h - ch) / 2f
         drawRoundRect(color, Offset(left, cy), Size(cw, ch), CornerRadius(minOf(r.x, ch / 2f)))
         drawRoundRect(color, Offset(right - cw, cy), Size(cw, ch), CornerRadius(minOf(r.x, ch / 2f)))
-        val neck = h * (1f - 0.62f * s)
+        val neck = h * (1f - 0.55f * s)
         drawRoundRect(color, Offset(left + cw * 0.5f, top + (h - neck) / 2f), Size(span - cw, neck), CornerRadius(neck / 2f))
     }
     // The same soft sheen as the other glass.
@@ -320,4 +342,12 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGoo(goo: Goo, bounds: L
         Brush.verticalGradient(0f to Color.White.copy(alpha = 0.14f), 0.5f to Color.Transparent, startY = top, endY = top + h),
         Offset(left, top), Size(span, h), r,
     )
+    // The splash: a ring spreading from where it landed, like tapping the water.
+    if (sp < 1f) {
+        val c = target.center
+        val fade = (1f - sp) * (1f - sp)
+        val rr = target.height * 0.45f + sp * target.width * 0.75f
+        drawCircle(color.copy(alpha = 0.30f * fade), rr, c, style = androidx.compose.ui.graphics.drawscope.Stroke((3.dp.toPx() * (1f - sp)).coerceAtLeast(0.8f)))
+        drawCircle(Color.White.copy(alpha = 0.10f * fade), rr * 0.72f, c, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+    }
 }
