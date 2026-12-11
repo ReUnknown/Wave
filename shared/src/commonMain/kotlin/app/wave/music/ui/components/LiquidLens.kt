@@ -78,11 +78,15 @@ half4 main(float2 p) {
     float b = float(content.eval(inside(p - n * k * (1.0 - sp))).b);
     float3 col = float3(r, mid.g, b);
     float a = mid.a;
+    // Over dark things (black, brown, a dark video) a bright rim and top light glare, so in dark
+    // mode they fade with how dark what's behind is.
+    float lum = dot(col, float3(0.299, 0.587, 0.114)) / max(a, 0.001);
+    float calm = mix(1.0, mix(0.3, 1.0, smoothstep(0.05, 0.4, lum)), dark);
     // Shading inside the bevel, so it reads as thick glass.
     col *= 1.0 - inner * edge;
     // Light across the top.
     float ty = p.y / size.y;
-    col += float3(topRefl * 0.22 * smoothstep(0.75, -0.05, ty) * (0.35 + 0.65 * edge));
+    col += float3(topRefl * 0.14 * calm * smoothstep(0.6, -0.05, ty) * (0.35 + 0.65 * edge)) * a;
     // A warm caustic where light gathers in the bottom of the bevel.
     col += float3(1.0, 0.92, 0.86) * caustic * smoothstep(0.72, 0.98, ty) * edge;
     // The rim: a hairline, lit from above (leaning left), cool-tinted. It brightens a touch on the beat.
@@ -91,10 +95,10 @@ half4 main(float2 p) {
     float lit = clamp(dot(n, normalize(float2(-0.4, -1.0))) * 0.5 + 0.5, 0.0, 1.0);
     float fres = pow(edge, 6.0) * 0.02;
     float3 tint = mix(float3(1.0), float3(0.12, 0.6, 1.2), 0.85);
-    float rimA = rim * (0.25 + 0.75 * lit) * rimMask * mix(0.7, 1.0, dark) * (1.0 + pulse * 0.45);
+    float rimA = rim * (0.25 + 0.75 * lit) * rimMask * mix(0.7, 1.0, dark) * calm * (1.0 + pulse * 0.45);
     // Dark: a cool, light rim. Light: a white rim would vanish, so it's darker below, white on top.
     float3 rimCol = mix(mix(col * 0.72, float3(1.0), lit * lit), tint * 0.6 + float3(0.4), dark);
-    col = mix(col, rimCol, clamp(rimA * 0.55, 0.0, 1.0)) + float3(fres);
+    col = mix(col, rimCol, clamp(rimA * 0.45, 0.0, 1.0)) + float3(fres * calm);
     a = max(a, rimA * 0.5);
     return half4(min(col, float3(a)), a);
 }
@@ -121,7 +125,7 @@ fun Modifier.liquidGlass(
             LensOptics(
                 size.width, size.height, radius, bevel,
                 refraction = refraction.dp.toPx() * (bevel / 16.dp.toPx()).coerceIn(0.4f, 1f),
-                topReflection = if (gloss) 0.45f else 0.3f,
+                topReflection = if (gloss) 0.32f else 0.2f,
                 dark = !PrismaLook.lightUi,
                 pixel = density,
                 pulse = PrismaLook.pulse,
@@ -133,17 +137,20 @@ fun Modifier.liquidGlass(
 }
 
 /**
- * Droplets: a small glass button's body, drawn behind its icon (so the lens doesn't bend the
- * icon). Put it first inside the button's Box and pass the button Color.Transparent.
+ * Droplets: a small glass button's body, the Shuffle / Repeat look: a light, see-through tint over
+ * whatever blur is behind, with a faint glass edge and soft sheen. Over pictures (covers, videos)
+ * a soft dark layer goes under it first so the icon still reads. Put it first inside the
+ * button's Box and pass the button Color.Transparent.
  */
 @androidx.compose.runtime.Composable
 fun androidx.compose.foundation.layout.BoxScope.DropletFill(shape: Shape, fill: Color, accent: Color? = null) {
+    val overImage = fill.red < 0.1f && fill.green < 0.1f && fill.blue < 0.1f && fill.alpha >= 0.2f
     androidx.compose.foundation.layout.Box(
         Modifier.matchParentSize()
-            .liquidGlass(shape, accent = accent, refraction = 8f)
-            .background(fill, shape),
+            .then(if (overImage) Modifier.background(Color.Black.copy(alpha = 0.2f), shape).background(Color.White.copy(alpha = 0.1f), shape) else Modifier.background(fill, shape))
+            .dropletRim(shape, accent),
     )
 }
 
-/** Droplets: the fill a small glass button gets (darker in dark mode, milky in light). */
-val dropletButtonFill: Color get() = if (PrismaLook.lightUi) Color.White.copy(alpha = 0.42f) else Color.Black.copy(alpha = 0.26f)
+/** Droplets: the fill a small glass button gets, the same as Shuffle and Repeat. */
+val dropletButtonFill: Color get() = if (PrismaLook.lightUi) Color.Black.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.08f)

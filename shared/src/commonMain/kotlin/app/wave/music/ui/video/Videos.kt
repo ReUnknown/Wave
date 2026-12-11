@@ -1268,7 +1268,7 @@ private fun Controls(engine: VideoEngine, state: VideoState, target: VideoTarget
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = dim }.background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.55f), 0.28f to Color.Black.copy(alpha = 0.12f), 0.7f to Color.Black.copy(alpha = 0.12f), 1f to Color.Black.copy(alpha = 0.65f))))
         // Jumped: a glass bubble on that side.
         AnimatedVisibility(jump != 0, Modifier.align(if (jump < 0) Alignment.CenterStart else Alignment.CenterEnd).padding(horizontal = if (full) 72.dp else 28.dp), enter = fadeIn(tween(90)) + androidx.compose.animation.scaleIn(initialScale = 0.8f), exit = fadeOut(tween(200))) {
-            Row(Modifier.clip(CircleShape).then(glass).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.clip(CircleShape).then(glass).dropletRim(CircleShape).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(if (jump < 0) Icons.Rounded.Replay10 else Icons.Rounded.Forward10, null, tint = Color.White)
                 Text("10 seconds", color = Color.White, style = body(14.sp, FontWeight.SemiBold))
             }
@@ -1361,7 +1361,7 @@ private fun GlassIcon(glass: Modifier, icon: ImageVector, label: String, on: Boo
     var at by remember { mutableStateOf(Rect.Zero) }
     Box(
         Modifier.size(44.dp).onGloballyPositioned { at = it.boundsInRoot() }.clip(CircleShape)
-            .then(if (on) Modifier.background(c.primary) else glass)
+            .then(if (on) Modifier.background(c.primary) else glass.dropletRim(CircleShape))
             .pressable(CircleShape, Color.Transparent, pressedScale = 0.86f) { onClick(at) },
         contentAlignment = Alignment.Center,
     ) { Icon(icon, label, tint = if (on) c.onPrimary else Color.White, modifier = Modifier.size(22.dp)) }
@@ -1374,7 +1374,7 @@ private fun GlassPill(glass: Modifier, icon: ImageVector, label: String, on: Boo
     var at by remember { mutableStateOf(Rect.Zero) }
     Row(
         Modifier.height(44.dp).onGloballyPositioned { at = it.boundsInRoot() }.clip(CircleShape)
-            .then(if (on) Modifier.background(c.primary) else glass)
+            .then(if (on) Modifier.background(c.primary) else glass.dropletRim(CircleShape))
             .pressable(CircleShape, Color.Transparent, pressedScale = 0.94f) { onClick(at) }
             .padding(start = 12.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -281,7 +281,7 @@ fun PrismaTabBar(
     // Frosted glass (Modern) or a solid bar (Legacy).
     val glassFill = Modifier
         .dropletBeatRing(shape, c.primary)
-        .liquidGlass(shape, accent = c.primary, refraction = 22f)
+        .liquidGlass(shape, accent = c.primary, refraction = 11f)
         .glass(haze, 30.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainer.copy(alpha = 0.6f))), c.surfaceContainer.copy(alpha = 0.97f), droplet = true, dropletAccent = c.primary)
     // Droplets: the glass sits in its own layer behind the dock's contents, so the lens bends the
     // backdrop at the edges but never the cover, buttons or words.

@@ -78,10 +78,10 @@ fun Modifier.dropletRim(
         val light = PrismaLook.lightUi
         val beat = 1f + PrismaLook.pulse * 0.45f
         // Soft sheen over the top.
-        drawPath(path, Brush.verticalGradient(0f to Color.White.copy(alpha = if (gloss) 0.14f else if (light) 0.18f else 0.05f), 0.5f to Color.Transparent, startY = b.top, endY = b.bottom))
+        drawPath(path, Brush.verticalGradient(0f to Color.White.copy(alpha = if (light) 0.18f else if (gloss) 0.08f else 0.035f), 0.4f to Color.Transparent, startY = b.top, endY = b.bottom))
         // The rim: faint, a touch brighter at the top, the song's color whispering at the bottom.
         // In light mode a white rim vanishes, so it's a soft dark line with light along the top.
-        val top = if (light) Color.White.copy(alpha = 0.7f) else Color.White.copy(alpha = (0.18f * beat).coerceAtMost(1f))
+        val top = if (light) Color.White.copy(alpha = 0.7f) else Color.White.copy(alpha = (0.11f * beat).coerceAtMost(1f))
         val mid = if (light) Color.Black.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.06f)
         val low = accent?.copy(alpha = ((if (light) 0.30f else 0.20f) * beat).coerceAtMost(1f)) ?: (if (light) Color.Black.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.10f))
         drawPath(

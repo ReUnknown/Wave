@@ -280,7 +280,13 @@ fun Modifier.pressable(
             translationX = pull.value.x
             translationY = pull.value.y
         }
-        .then(if (clipAndRipple) Modifier.clip(shape).background(color, shape) else Modifier)
+        .then(
+            if (!clipAndRipple) Modifier
+            // A dark see-through button over a picture: the Shuffle / Repeat glass look instead.
+            else if (color.red < 0.1f && color.green < 0.1f && color.blue < 0.1f && color.alpha in 0.2f..0.5f)
+                Modifier.clip(shape).background(Color.Black.copy(alpha = 0.2f), shape).background(Color.White.copy(alpha = 0.1f), shape)
+            else Modifier.clip(shape).background(color, shape),
+        )
         .then(
             if (!clipAndRipple) Modifier else Modifier.drawWithContent {
                 drawContent()
@@ -298,7 +304,7 @@ fun Modifier.pressable(
             },
         )
         // The glass light (rim, sheen, bevel shading) drawn over the fill only, not the icon.
-        .then(if (clipAndRipple && color.alpha > 0.02f) Modifier.dropletRim(shape, gloss = color.alpha > 0.5f) else Modifier)
+        .then(if (clipAndRipple && color.alpha > 0.02f) Modifier.dropletRim(shape, gloss = color.alpha > 0.5f && !(color.red < 0.1f && color.green < 0.1f && color.blue < 0.1f)) else Modifier)
         .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
 }
 
