@@ -393,6 +393,7 @@ private fun <T> PageFrame(
                     .height(statusTop + 96.dp)
                     .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent))),
             )
+            androidx.compose.runtime.CompositionLocalProvider(app.wave.music.ui.components.LocalDropletHaze provides pageGlass) {
             Box(
                 Modifier
                     .topBarPadding()
@@ -417,6 +418,7 @@ private fun <T> PageFrame(
                     if (app.wave.music.platform.PrismaLook.droplets) DropletFill(CircleShape, Color.Black.copy(alpha = 0.26f))
                     Icon(Icons.Rounded.MoreVert, "More options", tint = Color.White)
                 }
+            }
             }
         }
     }

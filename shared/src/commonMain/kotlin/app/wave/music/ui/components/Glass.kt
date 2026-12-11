@@ -68,6 +68,9 @@ fun Modifier.dropletRim(
     shape: androidx.compose.ui.graphics.Shape,
     accent: Color? = null,
     gloss: Boolean = false,
+    /** A small button's body: a touch lighter at the top and darker at the bottom, so it reads as
+     * a thick piece of glass even over a plain dark background. */
+    depth: Boolean = false,
 ): Modifier =
     if (!PrismaLook.droplets) this else drawWithContent {
         drawContent()
@@ -76,6 +79,15 @@ fun Modifier.dropletRim(
         val b = outline.bounds
         if (b.width <= 0f || b.height <= 0f) return@drawWithContent
         val light = PrismaLook.lightUi
+        if (depth) drawPath(
+            path,
+            Brush.verticalGradient(
+                0f to Color.White.copy(alpha = if (light) 0.30f else 0.07f),
+                0.5f to Color.Transparent,
+                1f to Color.Black.copy(alpha = if (light) 0.05f else 0.12f),
+                startY = b.top, endY = b.bottom,
+            ),
+        )
         val beat = 1f + PrismaLook.pulse * 0.45f
         // Soft sheen over the top.
         drawPath(path, Brush.verticalGradient(0f to Color.White.copy(alpha = if (light) 0.18f else if (gloss) 0.08f else 0.035f), 0.4f to Color.Transparent, startY = b.top, endY = b.bottom))

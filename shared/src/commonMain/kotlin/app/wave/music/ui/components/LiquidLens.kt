@@ -1,6 +1,8 @@
 package app.wave.music.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -145,12 +147,33 @@ fun Modifier.liquidGlass(
 @androidx.compose.runtime.Composable
 fun androidx.compose.foundation.layout.BoxScope.DropletFill(shape: Shape, fill: Color, accent: Color? = null) {
     val overImage = fill.red < 0.1f && fill.green < 0.1f && fill.blue < 0.1f && fill.alpha >= 0.2f
+    val haze = LocalDropletHaze.current
     androidx.compose.foundation.layout.Box(
         Modifier.matchParentSize()
-            .then(if (overImage) Modifier.background(Color.Black.copy(alpha = 0.2f), shape).background(Color.White.copy(alpha = 0.1f), shape) else Modifier.background(fill, shape))
-            .dropletRim(shape, accent),
+            .then(
+                if (overImage) Modifier.dropletFrost(shape, haze)
+                else if (haze != null && PrismaLook.blur > 0) Modifier.clip(shape).hazeEffect(haze) { blurRadius = 22.dp; tints = listOf(dev.chrisbanes.haze.HazeTint(fill)); noiseFactor = 0f }
+                else Modifier.background(fill, shape),
+            )
+            .dropletRim(shape, accent, depth = true),
     )
 }
 
 /** Droplets: the fill a small glass button gets, the same as Shuffle and Repeat. */
 val dropletButtonFill: Color get() = if (PrismaLook.lightUi) Color.Black.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.08f)
+
+
+/**
+ * Droplets: the blur behind small glass buttons, where the screen has one to offer (the player's
+ * cover, an album's photo). Without it, buttons get a frosted tint instead.
+ */
+val LocalDropletHaze = androidx.compose.runtime.staticCompositionLocalOf<dev.chrisbanes.haze.HazeState?> { null }
+
+/** Droplets: a dark, frosted button body over a picture: the picture blurred behind it if possible. */
+fun Modifier.dropletFrost(shape: Shape, haze: dev.chrisbanes.haze.HazeState?): Modifier =
+    if (haze != null && PrismaLook.blur > 0) clip(shape).hazeEffect(haze) {
+        blurRadius = 20.dp
+        tints = listOf(dev.chrisbanes.haze.HazeTint(Color.Black.copy(alpha = 0.22f)), dev.chrisbanes.haze.HazeTint(Color.White.copy(alpha = 0.08f)))
+        noiseFactor = 0f
+    }
+    else background(Color.Black.copy(alpha = 0.2f), shape).background(Color.White.copy(alpha = 0.1f), shape)

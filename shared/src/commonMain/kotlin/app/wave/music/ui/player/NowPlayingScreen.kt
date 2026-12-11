@@ -320,7 +320,9 @@ fun NowPlayingScreen(
                     ),
             )
 
-            Header(state, song, onClose, Modifier.topBarPadding().then(inner), onToggleSize, docked)
+            androidx.compose.runtime.CompositionLocalProvider(app.wave.music.ui.components.LocalDropletHaze provides trayGlass) {
+                Header(state, song, onClose, Modifier.topBarPadding().then(inner), onToggleSize, docked)
+            }
 
             Column(
                 Modifier

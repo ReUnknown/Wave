@@ -37,6 +37,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import dev.chrisbanes.haze.hazeEffect
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -233,6 +234,7 @@ fun Modifier.pressable(
     // Ripples: each press drops a ring that spreads out from your finger, like a drop on water.
     val ripples = remember { androidx.compose.runtime.mutableStateListOf<Pair<androidx.compose.ui.geometry.Offset, androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>>>() }
     val accent = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val frostHaze = LocalDropletHaze.current
     val ringInk = if (color.alpha > 0.5f) Color.White else androidx.compose.ui.graphics.lerp(accent, Color.White, 0.35f)
     this
         .onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f) }
@@ -284,7 +286,9 @@ fun Modifier.pressable(
             if (!clipAndRipple) Modifier
             // A dark see-through button over a picture: the Shuffle / Repeat glass look instead.
             else if (color.red < 0.1f && color.green < 0.1f && color.blue < 0.1f && color.alpha in 0.2f..0.5f)
-                Modifier.clip(shape).background(Color.Black.copy(alpha = 0.2f), shape).background(Color.White.copy(alpha = 0.1f), shape)
+                Modifier.dropletFrost(shape, frostHaze)
+            else if (frostHaze != null && color.alpha in 0.02f..0.3f && app.wave.music.platform.PrismaLook.blur > 0)
+                Modifier.clip(shape).hazeEffect(frostHaze) { blurRadius = 22.dp; tints = listOf(dev.chrisbanes.haze.HazeTint(color)); noiseFactor = 0f }
             else Modifier.clip(shape).background(color, shape),
         )
         .then(
@@ -304,7 +308,7 @@ fun Modifier.pressable(
             },
         )
         // The glass light (rim, sheen, bevel shading) drawn over the fill only, not the icon.
-        .then(if (clipAndRipple && color.alpha > 0.02f) Modifier.dropletRim(shape, gloss = color.alpha > 0.5f && !(color.red < 0.1f && color.green < 0.1f && color.blue < 0.1f)) else Modifier)
+        .then(if (clipAndRipple && color.alpha > 0.02f) Modifier.dropletRim(shape, gloss = color.alpha > 0.5f && !(color.red < 0.1f && color.green < 0.1f && color.blue < 0.1f), depth = color.alpha < 0.5f) else Modifier)
         .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
 }
 
