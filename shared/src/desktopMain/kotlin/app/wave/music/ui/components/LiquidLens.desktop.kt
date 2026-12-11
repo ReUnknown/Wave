@@ -23,5 +23,6 @@ actual fun liquidLensEffect(o: LensOptics): RenderEffect? {
     b.uniform("caustic", o.caustic)
     b.uniform("dark", if (o.dark) 1f else 0f)
     b.uniform("px", o.pixel)
+    b.uniform("pulse", o.pulse)
     return ImageFilter.makeRuntimeShader(b, "content", null).asComposeRenderEffect()
 }

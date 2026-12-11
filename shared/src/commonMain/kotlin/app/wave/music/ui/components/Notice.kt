@@ -127,8 +127,8 @@ fun NoticeHost(modifier: Modifier = Modifier, enabled: Boolean = true, glass: de
                 )
                 .shadow(18.dp, shape)
                 .clip(shape)
-                .glass(glass, 24.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainerHigh.copy(alpha = 0.7f))), c.surfaceContainerHigh)
-                .border(1.dp, c.onSurface.copy(alpha = 0.08f), shape)
+                .glass(glass, 24.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainerHigh.copy(alpha = 0.7f))), c.surfaceContainerHigh, droplet = true, dropletAccent = c.primary)
+                .then(if (app.wave.music.platform.PrismaLook.droplets) Modifier.dropletRim(shape, accent = c.primary) else Modifier.border(1.dp, c.onSurface.copy(alpha = 0.08f), shape))
                 .clickable { Notices.dismiss(shown.id) },
         ) {
             Row(

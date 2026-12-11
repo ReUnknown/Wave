@@ -1,5 +1,6 @@
 package app.wave.music.ui.home
 
+import app.wave.music.ui.components.dropletRim
 import app.wave.music.data.toVideoTarget
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Radio
@@ -431,6 +432,7 @@ fun PrismaSearch(
                     .height(52.dp)
                     .clip(CircleShape)
                     .background(c.onBackground.copy(alpha = 0.09f))
+                    .then(Modifier.dropletRim(CircleShape, accent = c.primary))
                     .padding(start = 16.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),

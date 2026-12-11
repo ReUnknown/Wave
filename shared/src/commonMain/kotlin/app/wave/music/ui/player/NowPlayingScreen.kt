@@ -1,5 +1,6 @@
 package app.wave.music.ui.player
 
+import app.wave.music.ui.components.dropletRim
 import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.animation.slideInVertically
 import androidx.compose.ui.graphics.luminance
@@ -835,8 +836,10 @@ private fun Tray(state: PlayerUiState, showQueue: Boolean, showLyrics: Boolean, 
                     glass, 48.dp, c.background,
                     listOf(dev.chrisbanes.haze.HazeTint((if (c.background.luminance() > 0.5f) Color.White else Color.Black).copy(alpha = 0.52f)), dev.chrisbanes.haze.HazeTint(c.primary.copy(alpha = 0.14f))),
                     androidx.compose.ui.graphics.lerp(if (c.background.luminance() > 0.5f) Color.White else Color.Black, c.primary, 0.12f).copy(alpha = 0.85f),
+                    droplet = true, dropletAccent = c.primary,
                 ),
             )
+            .dropletRim(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), accent = c.primary)
             .revealDrag(reveal)
             .navigationBarsPadding(),
     ) {

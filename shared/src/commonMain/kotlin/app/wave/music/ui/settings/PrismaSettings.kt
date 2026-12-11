@@ -1,5 +1,9 @@
 package app.wave.music.ui.settings
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
+import app.wave.music.ui.components.drawGoo
 import app.wave.music.ui.components.liquidGlass
 import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.Check
@@ -827,16 +831,8 @@ private fun ActionRow(icon: ImageVector, title: String, description: String, onC
 @Composable
 private fun Tile(icon: ImageVector) {
     val c = MaterialTheme.colorScheme
-    val drop = app.wave.music.platform.PrismaLook.droplets
-    // Droplets UI: a small pane of the song's color, glass-rimmed.
-    Box(
-        Modifier.size(44.dp)
-            .liquidGlass(RoundedCornerShape(15.dp), accent = c.primary, refraction = 8f)
-            .clip(RoundedCornerShape(15.dp))
-            .background(if (drop) c.primary.copy(alpha = 0.2f) else c.secondaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, null, tint = if (drop) androidx.compose.ui.graphics.lerp(c.primary, c.onBackground, 0.35f) else c.onSecondaryContainer)
+    Box(Modifier.size(44.dp).clip(RoundedCornerShape(15.dp)).background(c.secondaryContainer), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = c.onSecondaryContainer)
     }
 }
 
@@ -868,16 +864,25 @@ private fun <T> Choice(icon: ImageVector, title: String, description: String, op
                 Text(description, color = c.onBackground.copy(alpha = 0.6f), style = body(13.sp))
             }
         }
-        Row(Modifier.padding(top = 12.dp).fillMaxWidth().height(44.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        val drops = app.wave.music.platform.PrismaLook.droplets
+        val pick = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+        val goo = app.wave.music.ui.components.rememberGoo(pick)
+        val segBounds = remember(options.size) { androidx.compose.runtime.mutableStateListOf<androidx.compose.ui.geometry.Rect>().apply { repeat(options.size) { add(androidx.compose.ui.geometry.Rect.Zero) } } }
+        val gooCorner = with(androidx.compose.ui.platform.LocalDensity.current) { 22.dp.toPx() }
+        Row(
+            Modifier.padding(top = 12.dp).fillMaxWidth().height(44.dp)
+                .then(if (drops) Modifier.drawBehind { drawGoo(goo, segBounds, pick, c.primary, gooCorner) } else Modifier),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
             options.forEachIndexed { i, (value, label) ->
                 val on = value == selected
                 val outer by animateDpAsState(if (on) 22.dp else 8.dp, WaveMotion.bouncy(), label = "segment")
                 val start = if (i == 0) 22.dp else outer
                 val end = if (i == options.lastIndex) 22.dp else outer
-                val fill by animateColorAsState(if (on) c.primary else if (app.wave.music.platform.PrismaLook.droplets) c.onSurface.copy(alpha = 0.08f) else c.surfaceContainerHighest, tween(160), label = "segmentFill")
+                val fill by animateColorAsState(if (on && !drops) c.primary else if (drops) c.onSurface.copy(alpha = if (on) 0f else 0.08f) else c.surfaceContainerHighest, tween(160), label = "segmentFill")
                 val ink by animateColorAsState(if (on) c.onPrimary else c.onSurface, tween(160), label = "segmentInk")
                 Box(
-                    Modifier.weight(1f).height(44.dp).pressable(RoundedCornerShape(start, end, end, start), fill, pressedScale = 0.94f) { onPick(value) },
+                    Modifier.weight(1f).height(44.dp).onPlaced { if (i < segBounds.size) segBounds[i] = it.boundsInParent() }.pressable(RoundedCornerShape(start, end, end, start), fill, pressedScale = 0.94f) { onPick(value) },
                     contentAlignment = Alignment.Center,
                 ) {
                     // Four choices (or a long language) get smaller text, so no word is cut off.
@@ -1053,7 +1058,7 @@ private fun StoragePool(mb: Int, onPick: (Int) -> Unit) {
             Text("Room for both", Modifier.weight(1f), color = c.onBackground, style = display(17.sp, FontWeight.SemiBold))
             Text(mb(steps[at] * 1024L * 1024), color = c.primary, style = display(17.sp))
         }
-        androidx.compose.material3.Slider(
+        app.wave.music.ui.components.WaveSlider(
             value = at.toFloat(),
             onValueChange = { at = it.toInt().coerceIn(0, steps.lastIndex) },
             onValueChangeFinished = { onPick(steps[at]) },

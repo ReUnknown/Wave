@@ -49,6 +49,7 @@ fun WaveTheme(content: @Composable () -> Unit) {
     val theme by app.wave.music.data.WaveSettings.state.collectAsState()
     val system = androidx.compose.foundation.isSystemInDarkTheme()
     val dark = when (theme.theme) { 1 -> false; 2 -> true; else -> system }
+    androidx.compose.runtime.SideEffect { app.wave.music.platform.PrismaLook.lightUi = !dark }
     val colorScheme = app.wave.music.platform.systemColorScheme(dark)
         ?: if (dark) WaveDarkBlue else androidx.compose.material3.lightColorScheme()
     // Accessibility: high contrast, or readable colors whatever the theme.

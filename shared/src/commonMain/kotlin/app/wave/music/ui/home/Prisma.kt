@@ -1,4 +1,9 @@
 package app.wave.music.ui.home
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
+import app.wave.music.ui.components.drawGoo
+import app.wave.music.ui.components.dropletRim
+import app.wave.music.ui.components.dropletBeatRing
 import app.wave.music.ui.components.liquidGlass
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -274,6 +279,7 @@ fun PrismaTabBar(
     val shape = RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(32.dp))
     // Frosted glass (Modern) or a solid bar (Legacy).
     val glassFill = Modifier
+        .dropletBeatRing(shape, c.primary)
         .liquidGlass(shape, accent = c.primary, refraction = 22f)
         .glass(haze, 30.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainer.copy(alpha = 0.6f))), c.surfaceContainer.copy(alpha = 0.97f), droplet = true, dropletAccent = c.primary)
     // Droplets: the glass sits in its own layer behind the dock's contents, so the lens bends the
@@ -362,8 +368,14 @@ fun PrismaTabBar(
 @Composable
 private fun DockTabs(tab: Int, onTab: (Int) -> Unit, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
+    // Droplets: one highlight that flows between the tabs like water, instead of each tab filling.
+    val drops = app.wave.music.platform.PrismaLook.droplets
+    val goo = app.wave.music.ui.components.rememberGoo(tab)
+    val tabBounds = remember { androidx.compose.runtime.mutableStateListOf(androidx.compose.ui.geometry.Rect.Zero, androidx.compose.ui.geometry.Rect.Zero, androidx.compose.ui.geometry.Rect.Zero) }
+    val gooCorner = with(androidx.compose.ui.platform.LocalDensity.current) { app.wave.music.platform.PrismaLook.corner(26.dp).toPx() }
     Row(
-        modifier.tourTarget("tabs").height(PrismaBarHeight - 16.dp).padding(7.dp),
+        modifier.tourTarget("tabs").height(PrismaBarHeight - 16.dp).padding(7.dp)
+            .then(if (drops) Modifier.drawBehind { drawGoo(goo, tabBounds, tab, c.primary, gooCorner) } else Modifier),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -375,12 +387,13 @@ private fun DockTabs(tab: Int, onTab: (Int) -> Unit, modifier: Modifier) {
         tabs.forEachIndexed { i, (label, on, off) ->
             val selected = i == tab
             val weight by animateFloatAsState(if (selected) 1.8f else 1f, app.wave.music.ui.components.WaveMotion.bouncy(), label = "tabWeight")
-            val fill by animateColorAsState(if (selected) c.primary else Color.Transparent, tween(180), label = "tabFill")
+            val fill by animateColorAsState(if (selected && !drops) c.primary else Color.Transparent, tween(180), label = "tabFill")
             val ink by animateColorAsState(if (selected) c.onPrimary else c.onSurface.copy(alpha = 0.75f), tween(180), label = "tabInk")
             Row(
                 Modifier
                     .weight(weight)
                     .fillMaxHeight()
+                    .onPlaced { tabBounds[i] = it.boundsInParent() }
                     .tourTarget("tab-$i")
                     .pressable(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(26.dp)), fill, pressedScale = 0.92f) { onTab(i) },
                 horizontalArrangement = Arrangement.Center,
@@ -1101,7 +1114,8 @@ fun PrismaSidebar(
                                 .fillMaxWidth()
                                 .then(if (video) Modifier else Modifier.sharedContainer("player", visibility, shape))
                                 .clip(shape)
-                                .background(c.surfaceContainerHigh),
+                                .background(c.surfaceContainerHigh)
+                                .dropletRim(shape, accent = c.primary),
                         ) { DockSong(s, playing, onOpenPlayer, loading, video = video, skip = false) }
                     } else {
                         RailSong(s, playing, loading, video, onOpenPlayer, if (video) Modifier else Modifier.sharedContainer("player", visibility, shape), shape)
@@ -1177,7 +1191,8 @@ private fun RailItem(icon: ImageVector, label: String, selected: Boolean, modifi
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(width = 56.dp, height = 34.dp).clip(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(17.dp))).background(fill),
+            Modifier.size(width = 56.dp, height = 34.dp).clip(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(17.dp))).background(fill)
+                .then(if (selected) Modifier.dropletRim(RoundedCornerShape(app.wave.music.platform.PrismaLook.corner(17.dp)), gloss = true) else Modifier),
             contentAlignment = Alignment.Center,
         ) { Icon(icon, label, tint = ink, modifier = Modifier.size(24.dp)) }
         Text(label, Modifier.padding(top = 4.dp), color = c.onSurface.copy(alpha = if (selected) 1f else 0.75f), style = body(12.sp, if (selected) FontWeight.Bold else FontWeight.Medium), maxLines = 1)

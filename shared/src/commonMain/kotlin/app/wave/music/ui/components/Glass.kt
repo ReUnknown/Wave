@@ -3,6 +3,7 @@ package app.wave.music.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -33,11 +34,12 @@ fun Modifier.glass(
     val level = PrismaLook.blur
     if (droplet && PrismaLook.droplets && state != null && level > 0) {
         return hazeEffect(state) {
-            blurRadius = radius * 0.6f
+            // Clearer than the frosted look, but with enough blur and tint that words over busy
+            // covers still read. Light mode gets a milkier white so it doesn't go grey.
+            blurRadius = radius * 0.75f
             backgroundColor = background
-            // Mostly clear: a thin wash of the old tint and a little white, like water.
-            this.tints = tints.map { HazeTint(it.color.copy(alpha = it.color.alpha * 0.4f)) } + HazeTint(Color.White.copy(alpha = 0.05f)) +
-                (dropletAccent?.let { listOf(HazeTint(it.copy(alpha = 0.10f))) } ?: emptyList())
+            this.tints = tints.map { HazeTint(it.color.copy(alpha = it.color.alpha * 0.6f)) } + HazeTint(Color.White.copy(alpha = if (PrismaLook.lightUi) 0.22f else 0.04f)) +
+                (dropletAccent?.let { listOf(HazeTint(it.copy(alpha = if (PrismaLook.lightUi) 0.06f else 0.08f))) } ?: emptyList())
             noiseFactor = 0f
         }
     }
@@ -56,15 +58,12 @@ fun Modifier.glass(
 
 
 /**
- * Droplets UI: the edge of a pane of thick glass. A faint rim (no bright white outline), and just
- * inside it a thin second line along the top and bottom where the glass bends the light, the way
- * liquid glass refracts at its curved edge. A soft sheen on top; solid buttons ([gloss]) get a
- * little more, like a bead of colored water. [shape] is read every frame, so menus growing out of
- * a button keep it.
+ * Droplets UI: the edge of a pane. A soft sheen over the top and a single faint rim, a touch
+ * brighter at the top with the song's color at the bottom. It brightens a little on the beat.
+ * [shape] is read every frame, so menus growing out of a button keep it.
  */
 fun Modifier.dropletRim(
     shape: androidx.compose.ui.graphics.Shape,
-    /** The song's color, faintly in the bottom of the rim. */
     accent: Color? = null,
     gloss: Boolean = false,
 ): Modifier =
@@ -74,14 +73,37 @@ fun Modifier.dropletRim(
         val path = androidx.compose.ui.graphics.Path().apply { addOutline(outline) }
         val b = outline.bounds
         if (b.width <= 0f || b.height <= 0f) return@drawWithContent
+        val light = PrismaLook.lightUi
+        val beat = 1f + PrismaLook.pulse * 0.6f
         // Soft sheen over the top.
-        drawPath(path, Brush.verticalGradient(0f to Color.White.copy(alpha = if (gloss) 0.14f else 0.05f), 0.5f to Color.Transparent, startY = b.top, endY = b.bottom))
+        drawPath(path, Brush.verticalGradient(0f to Color.White.copy(alpha = if (gloss) 0.14f else if (light) 0.18f else 0.05f), 0.5f to Color.Transparent, startY = b.top, endY = b.bottom))
         // The rim: faint, a touch brighter at the top, the song's color whispering at the bottom.
-        val low = accent?.copy(alpha = 0.22f) ?: Color.White.copy(alpha = 0.10f)
+        // In light mode a white rim vanishes, so it's a soft dark line with light along the top.
+        val top = if (light) Color.White.copy(alpha = 0.7f) else Color.White.copy(alpha = (0.18f * beat).coerceAtMost(1f))
+        val mid = if (light) Color.Black.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.06f)
+        val low = accent?.copy(alpha = ((if (light) 0.30f else 0.20f) * beat).coerceAtMost(1f)) ?: (if (light) Color.Black.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.10f))
         drawPath(
             path,
-            Brush.verticalGradient(0f to Color.White.copy(alpha = 0.20f), 0.5f to Color.White.copy(alpha = 0.06f), 1f to low, startY = b.top, endY = b.bottom),
+            Brush.verticalGradient(0f to top, 0.5f to mid, 1f to low, startY = b.top, endY = b.bottom),
             style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()),
         )
+    }
 
+/** Droplets: only the beat ring (for surfaces whose edge the lens shader already draws). */
+fun Modifier.dropletBeatRing(shape: androidx.compose.ui.graphics.Shape, accent: Color?): Modifier =
+    if (!PrismaLook.droplets) this else drawWithContent {
+        drawContent()
+        val ring = PrismaLook.beatRing
+        if (ring >= 1f) return@drawWithContent
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val path = androidx.compose.ui.graphics.Path().apply { addOutline(outline) }
+        val b = outline.bounds
+        val glow = accent?.let { androidx.compose.ui.graphics.lerp(it, Color.White, if (PrismaLook.lightUi) 0.15f else 0.45f) } ?: Color.White
+        clipPath(path) {
+            val far = kotlin.math.hypot(b.width, b.height) / 2f
+            val r = far * (0.15f + 0.85f * ring)
+            val fade = (1f - ring) * (1f - ring)
+            drawCircle(glow.copy(alpha = 0.22f * fade), r, b.center, style = androidx.compose.ui.graphics.drawscope.Stroke((10.dp.toPx() * (1f - ring)).coerceAtLeast(1f)))
+            drawCircle(Color.White.copy(alpha = 0.10f * fade), r - 4.dp.toPx(), b.center, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+        }
     }

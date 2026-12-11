@@ -31,7 +31,7 @@ class BeatMeter : BaseAudioProcessor() {
         val remaining = inputBuffer.remaining()
         if (remaining == 0) return
         if (!BeatBus.visible || !app.wave.music.ui.components.AppFocus.active.value ||
-            !app.wave.music.data.WaveSettings.state.value.moveWithMusic
+            !(app.wave.music.data.WaveSettings.state.value.moveWithMusic || app.wave.music.platform.PrismaLook.droplets)
         ) {
             // Nobody's watching: pass the audio straight through without measuring it.
             average = 0.0

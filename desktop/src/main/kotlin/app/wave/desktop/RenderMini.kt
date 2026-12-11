@@ -96,7 +96,7 @@ object RenderApp {
         kotlinx.coroutines.runBlocking { app.wave.music.data.WaveSettings.load() }
         val rawMode = args.getOrNull(3) ?: "home"
         // Prefixes for renders in another language or look: es-, de-, hc- (high contrast).
-        val mode = rawMode.removePrefix("drop-").removePrefix("es-").removePrefix("de-").removePrefix("hc-")
+        val mode = rawMode.removePrefix("drop-").removePrefix("lt-").removePrefix("beat-").removePrefix("es-").removePrefix("de-").removePrefix("hc-")
         val w = args.getOrNull(1)?.toIntOrNull() ?: 1120
         val h = args.getOrNull(2)?.toIntOrNull() ?: 740
         PlayerConnection.backend = if (mode == "home") idleBackend() else fakeBackend()
@@ -110,6 +110,8 @@ object RenderApp {
         if (rawMode.startsWith("de-")) app.wave.music.data.WaveSettings.preview { it.copy(language = "de") }
         if (rawMode.contains("hc-")) app.wave.music.data.WaveSettings.preview { it.copy(highContrast = true) }
         app.wave.music.data.WaveSettings.preview { it.copy(droplets = rawMode.startsWith("drop-")) }
+        if (rawMode.contains("lt-")) app.wave.music.data.WaveSettings.preview { it.copy(theme = 1) }
+        if (rawMode.contains("beat-")) app.wave.music.platform.PrismaLook.run { previewMotion = true; pulse = 0.9f; beatRing = 0.4f }
         when (mode) {
             "topsearch" -> app.wave.music.data.WaveSettings.preview { it.copy(topSearch = true) }
             "radiofirst" -> app.wave.music.data.WaveSettings.preview { it.copy(homeRows = "radio:1,picks:0,recent:1,playlists:1,feed:1") }
@@ -130,6 +132,7 @@ object RenderApp {
         if (mode == "tour") app.wave.music.ui.home.Tour.requested = true
         if (mode.startsWith("tour") && mode.length > 4) { app.wave.music.ui.home.Tour.requested = true; app.wave.music.ui.home.Tour.startAt = mode.removePrefix("tour").toInt() }
         if (mode == "updatepop") app.wave.music.ui.home.RenderStart.intro = true
+        if (mode.startsWith("video")) app.wave.music.data.WaveSettings.preview { it.copy(updatePopupShownFor = "2.1.0") }
         if (mode == "updatepop" || mode == "settings") app.wave.music.data.WaveSettings.preview { it.copy(setupDone = true, seenV2 = true, updatePopupShownFor = "", updateBannerClosedFor = "") }
         if (mode.startsWith("search-")) {
             app.wave.music.ui.home.RenderStart.searchQuery = mode.removePrefix("search-").replace('_', ' ')

@@ -1,5 +1,6 @@
 package app.wave.music.ui.video
 
+import app.wave.music.ui.components.dropletRim
 import app.wave.music.ui.components.liquidGlass
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -734,6 +735,7 @@ private fun VideoTray(actions: VideoActions) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             .background(androidx.compose.ui.graphics.lerp(Color.Black, c.primary, 0.12f).copy(alpha = 0.6f))
+            .dropletRim(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), accent = c.primary)
             .revealDrag(reveal)
             .navigationBarsPadding(),
     ) {
@@ -922,7 +924,8 @@ private fun UpNextPanel(glass: dev.chrisbanes.haze.HazeState?, open: Boolean, si
                     this.shape = shape
                     clip = true
                 }
-                .glass(glass, 30.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainer.copy(alpha = 0.7f))), c.surfaceContainerHigh)
+                .glass(glass, 30.dp, c.background, listOf(dev.chrisbanes.haze.HazeTint(c.surfaceContainer.copy(alpha = 0.7f))), c.surfaceContainerHigh, droplet = true, dropletAccent = c.primary)
+                .dropletRim(shape, accent = c.primary)
                 .pointerInput(Unit) { detectTapGestures { } }
                 .then(if (sideways) Modifier.padding(top = 8.dp) else Modifier.navigationBarsPadding()),
         ) {
@@ -1234,8 +1237,8 @@ private fun Controls(engine: VideoEngine, state: VideoState, target: VideoTarget
     val dim by animateFloatAsState(if (visible) 1f else 0f, tween(220), label = "dim")
     // Frosted glass over the video, like Wave's dock.
     val glass = Modifier
-        .glass(glassOver, 26.dp, Color.Black, listOf(dev.chrisbanes.haze.HazeTint(Color.Black.copy(alpha = 0.3f))), Color.Black.copy(alpha = 0.5f))
-        .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+        .glass(glassOver, 26.dp, Color.Black, listOf(dev.chrisbanes.haze.HazeTint(Color.Black.copy(alpha = 0.3f))), Color.Black.copy(alpha = 0.5f), droplet = true)
+        .then(if (PrismaLook.droplets) Modifier.dropletRim(CircleShape) else Modifier.border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape))
 
     BoxWithConstraints(modifier) {
         val w = constraints.maxWidth

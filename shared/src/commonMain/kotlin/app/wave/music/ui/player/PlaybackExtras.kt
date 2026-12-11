@@ -1,5 +1,6 @@
 package app.wave.music.ui.player
 
+import app.wave.music.ui.components.dropletRim
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -102,6 +103,7 @@ private fun BigVolume(ink: Color, accent: Color, onAccent: Color) {
             .fillMaxWidth()
             .height(48.dp)
             .clip(RoundedCornerShape(24.dp))
+            .dropletRim(RoundedCornerShape(24.dp), accent = accent)
             .semantics { contentDescription = "Wave volume ${(level * 100).toInt()}%" }
             .volumeInput()
             .drawBehind {

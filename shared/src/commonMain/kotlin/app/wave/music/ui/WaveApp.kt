@@ -68,6 +68,29 @@ fun WaveApp(
               droplets = look.droplets && blur > 0
               dense = look.denseHome
           }
+          // Droplets UI: the glass moves with the music. Each beat makes it glow and sends a ring
+          // through the bottom bar. Off with reduced motion or the battery saver.
+          val beatOn = app.wave.music.platform.PrismaLook.droplets && !app.wave.music.platform.PrismaLook.calm
+          androidx.compose.runtime.LaunchedEffect(beatOn) {
+              if (app.wave.music.platform.PrismaLook.previewMotion) return@LaunchedEffect
+              app.wave.music.platform.PrismaLook.pulse = 0f
+              app.wave.music.platform.PrismaLook.beatRing = 1f
+              if (!beatOn) return@LaunchedEffect
+              val glow = androidx.compose.animation.core.Animatable(0f)
+              val ring = androidx.compose.animation.core.Animatable(1f)
+              kotlinx.coroutines.coroutineScope {
+                  launch { androidx.compose.runtime.snapshotFlow { glow.value }.collect { app.wave.music.platform.PrismaLook.pulse = it } }
+                  launch { androidx.compose.runtime.snapshotFlow { ring.value }.collect { app.wave.music.platform.PrismaLook.beatRing = it } }
+                  var last = app.wave.music.playback.BeatBus.beat.value
+                  app.wave.music.playback.BeatBus.beat.collect { t ->
+                      if (t == last) return@collect
+                      last = t
+                      val strength = (0.55f + app.wave.music.playback.BeatBus.level.value * 0.45f).coerceIn(0.4f, 1f)
+                      launch { glow.animateTo(strength, androidx.compose.animation.core.tween(70)); glow.animateTo(0f, androidx.compose.animation.core.tween(620, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+                      launch { ring.snapTo(0f); ring.animateTo(1f, androidx.compose.animation.core.tween(820, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) }
+                  }
+              }
+          }
           val baseDensity = androidx.compose.ui.platform.LocalDensity.current
           val baseHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
           val haptics = remember(baseHaptics, look.haptics) { app.wave.music.ui.components.FilteredHaptics(baseHaptics, look.haptics) }

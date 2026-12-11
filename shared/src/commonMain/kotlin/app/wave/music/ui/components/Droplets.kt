@@ -10,6 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
@@ -145,3 +147,177 @@ private fun Modifier.androidx_semantics_switch(checked: Boolean, onToggle: () ->
         toggleableState = androidx.compose.ui.state.ToggleableState(checked)
         onClick { onToggle(); true }
     }
+
+/** Wave's slider: Material's, or with Droplets UI on, Liquid Glass UI's lens slider. */
+@Composable
+fun WaveSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    onValueChangeFinished: (() -> Unit)? = null,
+) {
+    if (!PrismaLook.droplets) {
+        androidx.compose.material3.Slider(value = value, onValueChange = onValueChange, modifier = modifier, valueRange = valueRange, steps = steps, onValueChangeFinished = onValueChangeFinished)
+        return
+    }
+    DropletSlider(value, onValueChange, modifier, valueRange, steps, onValueChangeFinished)
+}
+
+/**
+ * Droplets UI's slider, after Liquid Glass UI's RangeSlider: a thin glass track filling with the
+ * song's color, and a pill knob (132×68 at rest) that swells into a clear lens while you hold it
+ * (press ω 16, ζ 0.6). It squashes and stretches with how fast you drag:
+ * s = clamp(speed × 3e-5 × 3, ±0.04), smoothed; width × (1 + |s|), height × (1 − 0.45|s|).
+ */
+@Composable
+fun DropletSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    onValueChangeFinished: (() -> Unit)? = null,
+) {
+    val c = MaterialTheme.colorScheme
+    val change = androidx.compose.runtime.rememberUpdatedState(onValueChange)
+    val finished = androidx.compose.runtime.rememberUpdatedState(onValueChangeFinished)
+    var held by remember { androidx.compose.runtime.mutableStateOf(false) }
+    var stretch by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val press by animateFloatAsState(if (held) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 256f), label = "sliderPress")
+    val span = (valueRange.endInclusive - valueRange.start).takeIf { it > 0f } ?: 1f
+    val frac by animateFloatAsState(((value - valueRange.start) / span).coerceIn(0f, 1f), spring(dampingRatio = 0.8f, stiffness = 900f), label = "sliderFrac")
+    val knobW = 38.dp
+    val knobH = knobW * (68f / 132f)
+    fun snap(f: Float): Float {
+        val v = valueRange.start + f.coerceIn(0f, 1f) * span
+        if (steps <= 0) return v
+        val n = steps + 1
+        return valueRange.start + kotlin.math.round((v - valueRange.start) / span * n) / n * span
+    }
+    Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .pointerInput(valueRange, steps) {
+                val half = knobW.toPx() / 2f
+                fun fracAt(x: Float) = ((x - half) / (size.width - half * 2f)).coerceIn(0f, 1f)
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    held = true
+                    change.value(snap(fracAt(down.position.x)))
+                    var lastX = down.position.x
+                    var lastT = down.uptimeMillis
+                    while (true) {
+                        val ev = awaitPointerEvent()
+                        val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!ch.pressed) break
+                        ch.consume()
+                        val dt = (ch.uptimeMillis - lastT).coerceAtLeast(1L)
+                        val speed = (ch.position.x - lastX) / dt * 1000f
+                        val s = (speed * 3e-5f * 3f).coerceIn(-0.04f, 0.04f)
+                        stretch += (s - stretch) * (dt * 18f / 1000f).coerceAtMost(1f)
+                        lastX = ch.position.x; lastT = ch.uptimeMillis
+                        change.value(snap(fracAt(ch.position.x)))
+                    }
+                    held = false
+                    stretch = 0f
+                    finished.value?.invoke()
+                }
+            },
+    ) {
+        val trackH = 8.dp.toPx()
+        val half = knobW.toPx() / 2f
+        val cy = size.height / 2f
+        val left = half
+        val right = size.width - half
+        val x = left + (right - left) * frac
+        drawRoundRect(c.onSurface.copy(alpha = 0.14f), Offset(0f, cy - trackH / 2f), Size(size.width, trackH), CornerRadius(trackH / 2f))
+        drawRoundRect(c.primary, Offset(0f, cy - trackH / 2f), Size(x, trackH), CornerRadius(trackH / 2f))
+        if (steps > 0) for (i in 0..steps + 1) {
+            val tx = left + (right - left) * i / (steps + 1)
+            drawCircle(if (tx <= x) c.onPrimary.copy(alpha = 0.5f) else c.onSurface.copy(alpha = 0.3f), 1.5.dp.toPx(), Offset(tx, cy))
+        }
+        val scale = 1f + 0.55f * press
+        val s = kotlin.math.abs(stretch) * 10f
+        val kw = knobW.toPx() * scale * (1f + s)
+        val kh = knobH.toPx() * scale * (1f - s * 0.45f)
+        val tl = Offset(x - kw / 2f, cy - kh / 2f)
+        val ks = Size(kw, kh)
+        val kr = CornerRadius(kh / 2f)
+        val frost = 1f - press
+        drawRoundRect(Color.Black.copy(alpha = 0.12f + 0.06f * frost), tl + Offset(0f, 2.dp.toPx()), ks, kr)
+        drawRoundRect(Color.White.copy(alpha = 0.10f + 0.90f * frost), tl, ks, kr)
+        if (press > 0.01f) {
+            drawRoundRect(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.30f * press), 0.45f to Color.Transparent, 0.8f to Color.Transparent, 1f to Color(1f, 0.92f, 0.86f, 0.22f * press), startY = tl.y, endY = tl.y + kh), tl, ks, kr)
+            drawRoundRect(
+                Brush.verticalGradient(0f to Color(0.75f, 0.9f, 1f, 0.75f * press), 0.5f to Color.White.copy(alpha = 0.12f * press), 1f to Color(0.75f, 0.9f, 1f, 0.35f * press), startY = tl.y, endY = tl.y + kh),
+                tl, ks, kr, style = Stroke(1.dp.toPx()),
+            )
+        }
+    }
+}
+
+/**
+ * Droplets UI's surface tension: a highlight that moves between items like a drop of water. Its
+ * leading edge springs ahead and its trailing edge lags, so it stretches; while stretched the
+ * middle pinches into a thin bridge, then it lands and rounds back up. Two springs on a fractional
+ * index; [drawGoo] turns them into the shape over the items' measured bounds.
+ */
+class Goo internal constructor(
+    internal val lead: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
+    internal val tail: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
+)
+
+@Composable
+fun rememberGoo(selected: Int): Goo {
+    val goo = remember { Goo(androidx.compose.animation.core.Animatable(selected.toFloat()), androidx.compose.animation.core.Animatable(selected.toFloat())) }
+    androidx.compose.runtime.LaunchedEffect(selected) {
+        if (app.wave.music.platform.PrismaLook.previewMotion) { goo.lead.snapTo(selected.toFloat()); goo.tail.snapTo(selected + 0.55f); return@LaunchedEffect }
+        kotlinx.coroutines.coroutineScope {
+            launch { goo.lead.animateTo(selected.toFloat(), spring(dampingRatio = 0.72f, stiffness = 520f)) }
+            launch { goo.tail.animateTo(selected.toFloat(), spring(dampingRatio = 0.86f, stiffness = 150f)) }
+        }
+    }
+    return goo
+}
+
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGoo(goo: Goo, bounds: List<androidx.compose.ui.geometry.Rect>, selected: Int, color: Color, corner: Float) {
+    if (bounds.isEmpty() || bounds.any { it.width <= 0f }) return
+    val n = bounds.size
+    fun at(f: Float): androidx.compose.ui.geometry.Rect {
+        val i = kotlin.math.floor(f).toInt().coerceIn(0, n - 1)
+        val j = (i + 1).coerceAtMost(n - 1)
+        val t = (f - i).coerceIn(0f, 1f)
+        return androidx.compose.ui.geometry.lerp(bounds[i], bounds[j], t)
+    }
+    val lo = minOf(goo.lead.value, goo.tail.value)
+    val hi = maxOf(goo.lead.value, goo.tail.value)
+    val left = at(lo).left
+    val right = at(hi).right
+    val target = bounds[selected.coerceIn(0, n - 1)]
+    val top = target.top
+    val h = target.height
+    val capW = target.width
+    val span = right - left
+    val s = ((span - capW) / capW.coerceAtLeast(1f)).coerceIn(0f, 1f)
+    val r = CornerRadius(minOf(corner, h / 2f))
+    if (s < 0.06f) {
+        drawRoundRect(color, Offset(left, top), Size(span, h), r)
+    } else {
+        // Two drops joined by a pinched neck.
+        val cw = (capW * (1f - 0.38f * s)).coerceAtMost(span / 2f)
+        val ch = h * (1f - 0.12f * s)
+        val cy = top + (h - ch) / 2f
+        drawRoundRect(color, Offset(left, cy), Size(cw, ch), CornerRadius(minOf(r.x, ch / 2f)))
+        drawRoundRect(color, Offset(right - cw, cy), Size(cw, ch), CornerRadius(minOf(r.x, ch / 2f)))
+        val neck = h * (1f - 0.62f * s)
+        drawRoundRect(color, Offset(left + cw * 0.5f, top + (h - neck) / 2f), Size(span - cw, neck), CornerRadius(neck / 2f))
+    }
+    // The same soft sheen as the other glass.
+    drawRoundRect(
+        Brush.verticalGradient(0f to Color.White.copy(alpha = 0.14f), 0.5f to Color.Transparent, startY = top, endY = top + h),
+        Offset(left, top), Size(span, h), r,
+    )
+}

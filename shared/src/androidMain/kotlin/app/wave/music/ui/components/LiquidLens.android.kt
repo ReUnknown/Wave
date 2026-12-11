@@ -21,5 +21,6 @@ actual fun liquidLensEffect(o: LensOptics): RenderEffect? {
     s.setFloatUniform("caustic", o.caustic)
     s.setFloatUniform("dark", if (o.dark) 1f else 0f)
     s.setFloatUniform("px", o.pixel)
+    s.setFloatUniform("pulse", o.pulse)
     return android.graphics.RenderEffect.createRuntimeShaderEffect(s, "content").asComposeRenderEffect()
 }

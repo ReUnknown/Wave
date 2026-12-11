@@ -22,6 +22,14 @@ object PrismaLook {
     var blur by androidx.compose.runtime.mutableIntStateOf(2)
     /** Droplets UI: clearer, liquid glass with light catching its edges (needs blur on). */
     var droplets by androidx.compose.runtime.mutableStateOf(false)
+    /** The app is in light mode: Droplets' glass draws darker edges so they still show. */
+    var lightUi by androidx.compose.runtime.mutableStateOf(false)
+    /** Droplets: 0..1, jumps on each beat of the music and settles; the glass glows with it. */
+    var pulse by androidx.compose.runtime.mutableFloatStateOf(0f)
+    /** Droplets: 0..1 across the ~0.8s after a beat, for the ring that spreads through the bar. */
+    var beatRing by androidx.compose.runtime.mutableFloatStateOf(1f)
+    /** Renders only: freeze Droplets mid-beat and mid-flow so a still picture shows them. */
+    var previewMotion = false
     /** Corners: 0 rounded, 1 squircle, 2 sharp. */
     var corners by androidx.compose.runtime.mutableIntStateOf(0)
     var dense by androidx.compose.runtime.mutableStateOf(false)

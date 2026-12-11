@@ -23,6 +23,7 @@ class LensOptics(
     val caustic: Float = 0.08f,
     val dark: Boolean = true,
     val pixel: Float = 1f,
+    val pulse: Float = 0f,
 )
 
 /**
@@ -51,6 +52,7 @@ uniform float inner;
 uniform float caustic;
 uniform float dark;
 uniform float px;
+uniform float pulse;
 
 float sdf(float2 p) {
     float2 c = size * 0.5;
@@ -82,14 +84,16 @@ half4 main(float2 p) {
     col += float3(topRefl * 0.22 * smoothstep(0.75, -0.05, ty) * (0.35 + 0.65 * edge));
     // A warm caustic where light gathers in the bottom of the bevel.
     col += float3(1.0, 0.92, 0.86) * caustic * smoothstep(0.72, 0.98, ty) * edge;
-    // The rim: a hairline, lit from above (leaning left), cool-tinted.
+    // The rim: a hairline, lit from above (leaning left), cool-tinted. It brightens a touch on the beat.
     float w = max(px * 1.1, 1.0);
     float rimMask = smoothstep(w * 1.8, 0.0, -d);
     float lit = clamp(dot(n, normalize(float2(-0.4, -1.0))) * 0.5 + 0.5, 0.0, 1.0);
     float fres = pow(edge, 6.0) * 0.02;
     float3 tint = mix(float3(1.0), float3(0.12, 0.6, 1.2), 0.85);
-    float rimA = rim * (0.25 + 0.75 * lit) * rimMask * mix(0.7, 1.0, dark);
-    col = mix(col, tint * 0.6 + float3(0.4), clamp(rimA * 0.55, 0.0, 1.0)) + float3(fres);
+    float rimA = rim * (0.25 + 0.75 * lit) * rimMask * mix(0.7, 1.0, dark) * (1.0 + pulse * 0.6);
+    // Dark: a cool, light rim. Light: a white rim would vanish, so it's darker below, white on top.
+    float3 rimCol = mix(mix(col * 0.72, float3(1.0), lit * lit), tint * 0.6 + float3(0.4), dark);
+    col = mix(col, rimCol, clamp(rimA * 0.55, 0.0, 1.0)) + float3(fres);
     a = max(a, rimA * 0.5);
     return half4(min(col, float3(a)), a);
 }
@@ -117,7 +121,9 @@ fun Modifier.liquidGlass(
                 size.width, size.height, radius, bevel,
                 refraction = refraction.dp.toPx() * (bevel / 16.dp.toPx()).coerceIn(0.4f, 1f),
                 topReflection = if (gloss) 0.45f else 0.3f,
+                dark = !PrismaLook.lightUi,
                 pixel = density,
+                pulse = PrismaLook.pulse,
             ),
         )
         clip = true

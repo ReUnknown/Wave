@@ -37,6 +37,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -223,9 +224,16 @@ fun Modifier.pressable(
     val maxPull = with(density) { 10.dp.toPx() }
     // Wide buttons swell less, so a long bar doesn't balloon: about 8dp across, at most 8%.
     val grow = (with(density) { 8.dp.toPx() } / width).coerceIn(0.025f, 0.08f)
-    val sx by animateFloatAsState(if (held) 1f + grow else 1f, spring(dampingRatio = 0.42f, stiffness = 289f), label = "swellX")
-    val sy by animateFloatAsState(if (held) 1f + grow * 0.8f else 1f, spring(dampingRatio = 0.34f, stiffness = 144f), label = "swellY")
+    // Like water: pressing swells it (the two axes on different springs, so it wobbles), letting go
+    // flicks it into a squash that jiggles back like a drop settling, and dragging stretches it
+    // toward your finger and thins it the other way.
+    val sx = remember { androidx.compose.animation.core.Animatable(1f) }
+    val sy = remember { androidx.compose.animation.core.Animatable(1f) }
     fun rubber(d: Float) = maxPull * kotlin.math.tanh(d / (maxPull * 3f))
+    // Ripples: each press drops a ring that spreads out from your finger, like a drop on water.
+    val ripples = remember { androidx.compose.runtime.mutableStateListOf<Pair<androidx.compose.ui.geometry.Offset, androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>>>() }
+    val accent = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val ringInk = if (color.alpha > 0.5f) Color.White else androidx.compose.ui.graphics.lerp(accent, Color.White, 0.35f)
     this
         .onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f) }
         .pointerInput(enabled) {
@@ -233,6 +241,20 @@ fun Modifier.pressable(
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 held = true
+                scope.launch { sx.animateTo(1f + grow, spring(dampingRatio = 0.42f, stiffness = 289f)) }
+                scope.launch { sy.animateTo(1f + grow * 0.8f, spring(dampingRatio = 0.34f, stiffness = 144f)) }
+                if (!app.wave.music.platform.PrismaLook.calm) {
+                    // A drop and its echo: a second, fainter ring a moment behind the first.
+                    for (lag in listOf(0L, 140L)) {
+                        val drop = down.position to androidx.compose.animation.core.Animatable(-lag / 900f)
+                        ripples += drop
+                        if (ripples.size > 6) ripples.removeAt(0)
+                        scope.launch {
+                            drop.second.animateTo(1f, tween(900 + lag.toInt(), easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+                            ripples.remove(drop)
+                        }
+                    }
+                }
                 val start = down.position
                 while (true) {
                     val ev = awaitPointerEvent(PointerEventPass.Initial)
@@ -242,16 +264,39 @@ fun Modifier.pressable(
                     scope.launch { pull.snapTo(androidx.compose.ui.geometry.Offset(rubber(d.x), rubber(d.y))) }
                 }
                 held = false
-                scope.launch { pull.animateTo(androidx.compose.ui.geometry.Offset.Zero, spring(dampingRatio = 0.6f, stiffness = 256f)) }
+                // Let go: it squashes, then jiggles back (low damping, so it settles like a drop).
+                val kick = grow * 9f
+                scope.launch { sx.animateTo(1f, spring(dampingRatio = 0.28f, stiffness = 260f), initialVelocity = kick) }
+                scope.launch { sy.animateTo(1f, spring(dampingRatio = 0.28f, stiffness = 200f), initialVelocity = -kick * 1.2f) }
+                scope.launch { pull.animateTo(androidx.compose.ui.geometry.Offset.Zero, spring(dampingRatio = 0.45f, stiffness = 256f)) }
             }
         }
         .graphicsLayer {
-            scaleX = sx
-            scaleY = sy
+            // Pulled toward your finger, it stretches that way and thins the other way.
+            val px = kotlin.math.abs(pull.value.x) / maxPull
+            val py = kotlin.math.abs(pull.value.y) / maxPull
+            scaleX = sx.value * (1f + 0.05f * px - 0.03f * py)
+            scaleY = sy.value * (1f + 0.05f * py - 0.03f * px)
             translationX = pull.value.x
             translationY = pull.value.y
         }
         .then(if (clipAndRipple) Modifier.clip(shape).background(color, shape) else Modifier)
+        .then(
+            if (!clipAndRipple) Modifier else Modifier.drawWithContent {
+                drawContent()
+                ripples.forEachIndexed { k, (at, p) ->
+                    val t = p.value
+                    if (t <= 0f) return@forEachIndexed
+                    val echo = if (k % 2 == 1) 0.55f else 1f
+                    val far = kotlin.math.hypot(size.width, size.height)
+                    val r = far * (0.06f + 0.94f * t)
+                    val fade = (1f - t) * (1f - t) * echo
+                    // A soft crest in the song's color with a thin bright line inside it.
+                    drawCircle(ringInk.copy(alpha = 0.22f * fade), r + 2.dp.toPx(), at, style = androidx.compose.ui.graphics.drawscope.Stroke((8.dp.toPx() * (1f - t)).coerceAtLeast(1f)))
+                    drawCircle(Color.White.copy(alpha = 0.26f * fade), r - 1.dp.toPx(), at, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                }
+            },
+        )
         // The glass light (rim, sheen, bevel shading) drawn over the fill only, not the icon.
         .then(if (clipAndRipple && color.alpha > 0.02f) Modifier.dropletRim(shape, gloss = color.alpha > 0.5f) else Modifier)
         .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)

@@ -1,4 +1,5 @@
 package app.wave.music.ui.home
+import app.wave.music.ui.components.dropletRim
 
 import androidx.compose.ui.draw.shadow
 import androidx.compose.material.icons.rounded.SkipNext
@@ -366,6 +367,7 @@ fun AppTour(playing: Boolean, topSearch: Boolean, oneRow: Boolean, onDone: () ->
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(28.dp))
                 .background(c.surfaceContainerHigh)
+                .dropletRim(RoundedCornerShape(28.dp), accent = c.primary)
                 .padding(22.dp),
         ) {
             AnimatedContent(at, transitionSpec = { (fadeIn(tween(220)) + scaleIn(tween(260), initialScale = 0.96f)) togetherWith fadeOut(tween(120)) }, label = "note") { i ->
@@ -445,6 +447,7 @@ fun UpdatePopup(version: String, notes: String, onSeeIt: () -> Unit, onLater: ()
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(32.dp))
                 .background(c.surfaceContainerHigh)
+                .dropletRim(RoundedCornerShape(32.dp), accent = c.primary)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .padding(24.dp),
         ) {
@@ -499,6 +502,7 @@ fun JustUpdatedPopup(version: String, notes: String, onAll: () -> Unit, onDone: 
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(32.dp))
                 .background(c.surfaceContainerHigh)
+                .dropletRim(RoundedCornerShape(32.dp), accent = c.primary)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .padding(24.dp),
         ) {
